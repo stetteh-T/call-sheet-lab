@@ -1,420 +1,475 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NFL Call Sheet</title>
+<meta name="description" content="Pick a game situation and see which NFL play calls have worked there, ranked 1 to 10, for opponent scouting and self scouting.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta property="og:title" content="NFL Call Sheet">
+<meta property="og:description" content="Pick a game situation and see which NFL play calls have worked there, ranked 1 to 10.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-  /* Layout: sideline call sheet. Situation form on the left, ranked play cards on the right, one column on a phone. */
-  :root {
-    --bg: #F6F4EC;
-    --surface: #FFFFFF;
-    --surface-2: #EFECE1;
-    --ink: #1A1D18;
-    --ink-dim: #5B6058;
-    --ink-faint: #7C8277;
-    --line: #DAD4C4;
-    --accent: #2B6B4A;
-    --accent-strong: #1E5138;
-    --accent-ink: #F7F8F4;
-    --amber: #B4711E;
-    --amber-soft: #F4E3CB;
-    --good: #2B6B4A;
-    --good-soft: #DEEBE1;
-    --warn: #A66A16;
-    --warn-soft: #F2E4C9;
-    --low: #A43A2E;
-    --low-soft: #F3DDD7;
-    --focus: #2B6B4A;
-    color-scheme: light;
+/* Layout: a night game scoreboard. Dark navy top bar with tabs; each tab is its own screen.
+   Home picks a mode; tool screens put the situation bar across the top, summary tiles, then the ranked list. */
+:root {
+  --bg: #F3F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #EBEFF5;
+  --ink: #0E1726;
+  --ink-dim: #4A5568;
+  --ink-faint: #6B7689;
+  --line: #D9DFE9;
+  --nav: #0B1626;
+  --nav-ink: #E8EDF5;
+  --nav-dim: #93A1B8;
+  --accent: #F2622E;
+  --accent-strong: #D94E1C;
+  --accent-soft: #FDE7DD;
+  --accent-ink: #FFFFFF;
+  --cool: #2E6BE6;
+  --cool-soft: #E0E9FB;
+  --low: #8A94A6;
+  --low-soft: #E9ECF2;
+  --warn: #B7791F;
+  --warn-soft: #FAEED5;
+  --focus: #2E6BE6;
+  --shadow: 0 1px 2px rgba(14, 23, 38, .06), 0 4px 14px rgba(14, 23, 38, .05);
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A111D; --surface: #121B2A; --surface-2: #1A2537; --ink: #E8EDF5; --ink-dim: #A9B4C6; --ink-faint: #8391A7;
+    --line: #26334A; --nav: #070D17; --nav-ink: #E8EDF5; --nav-dim: #8391A7;
+    --accent: #FF7A45; --accent-strong: #FF9466; --accent-soft: #3A2016; --accent-ink: #160A05;
+    --cool: #6C9CFF; --cool-soft: #17284A; --low: #7F8BA0; --low-soft: #1E2738; --warn: #E3A64A; --warn-soft: #34280F;
+    --focus: #6C9CFF; --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #0A111D; --surface: #121B2A; --surface-2: #1A2537; --ink: #E8EDF5; --ink-dim: #A9B4C6; --ink-faint: #8391A7;
+  --line: #26334A; --nav: #070D17; --nav-ink: #E8EDF5; --nav-dim: #8391A7;
+  --accent: #FF7A45; --accent-strong: #FF9466; --accent-soft: #3A2016; --accent-ink: #160A05;
+  --cool: #6C9CFF; --cool-soft: #17284A; --low: #7F8BA0; --low-soft: #1E2738; --warn: #E3A64A; --warn-soft: #34280F;
+  --focus: #6C9CFF; --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark;
+}
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #101613;
-      --surface: #18201C;
-      --surface-2: #1F2822;
-      --ink: #EDEFE8;
-      --ink-dim: #A6AD9F;
-      --ink-faint: #8A9285;
-      --line: #2D372F;
-      --accent: #55B085;
-      --accent-strong: #6FC79B;
-      --accent-ink: #0A1310;
-      --amber: #E0A24B;
-      --amber-soft: #3A2E17;
-      --good: #55B085;
-      --good-soft: #1C3226;
-      --warn: #E0A24B;
-      --warn-soft: #3A2E17;
-      --low: #E07A6A;
-      --low-soft: #3A211D;
-      --focus: #55B085;
-      color-scheme: dark;
-    }
-  }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-  :root[data-theme="dark"] {
-    --bg: #101613;
-    --surface: #18201C;
-    --surface-2: #1F2822;
-    --ink: #EDEFE8;
-    --ink-dim: #A6AD9F;
-    --ink-faint: #8A9285;
-    --line: #2D372F;
-    --accent: #55B085;
-    --accent-strong: #6FC79B;
-    --accent-ink: #0A1310;
-    --amber: #E0A24B;
-    --amber-soft: #3A2E17;
-    --good: #55B085;
-    --good-soft: #1C3226;
-    --warn: #E0A24B;
-    --warn-soft: #3A2E17;
-    --low: #E07A6A;
-    --low-soft: #3A211D;
-    --focus: #55B085;
-    color-scheme: dark;
-  }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.container { max-width: 1180px; margin-inline: auto; }
 
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
+/* ---------- top bar ---------- */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--nav); color: var(--nav-ink); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--nav); }
+.topbar .container { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--nav-ink); flex: none; }
+.brand-mark { width: 30px; height: 30px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; }
+.brand-mark svg { width: 18px; height: 18px; }
+.brand-name { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { white-space: nowrap; text-decoration: none; color: var(--nav-dim); font-weight: 600; font-size: 14px; padding: 8px 12px; border-radius: 8px; }
+.tab:hover { color: var(--nav-ink); background: rgba(255,255,255,.06); }
+.tab[aria-current="page"] { color: var(--nav-ink); background: rgba(255,255,255,.1); box-shadow: inset 0 -2px 0 var(--accent); }
+@media (max-width: 640px) { .brand-name { display: none; } .tab[data-route="home"] { display: none; } .topbar .container { gap: 12px; } .tab { padding: 8px 10px; font-size: 13.5px; } }
 
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Work Sans", -apple-system, "Segoe UI", sans-serif;
-    padding-inline: 16px;
-    padding-block: 24px;
-  }
+main { padding-block: 28px 56px; }
+.screen { display: flex; flex-direction: column; gap: 22px; }
 
-  h1, h2, h3, .label {
-    font-family: "Oswald", "Arial Narrow", sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+.eyebrow { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 
-  .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+/* ---------- home ---------- */
+.hero { background: var(--nav); color: var(--nav-ink); border-radius: 18px; padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(255,255,255,.05) calc(10% - 1px) 10%); }
+.hero > * { position: relative; z-index: 1; }
+.hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(38px, 6vw, 64px); line-height: .98; text-transform: uppercase; letter-spacing: .01em; max-width: 16ch; }
+.hero p { margin: 0; color: var(--nav-dim); font-size: 17px; max-width: 60ch; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 10px; }
+.hero-stat b { display: block; font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; color: var(--nav-ink); }
+.hero-stat span { font-size: 13px; color: var(--nav-dim); }
 
-  .wrap { max-width: 1120px; margin-inline: auto; display: flex; flex-direction: column; gap: 20px; }
+.mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .mode-cards { grid-template-columns: minmax(0, 1fr); } }
+.mode-card { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 16px; padding: 26px; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+.mode-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.mode-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.mode-card.self .mode-icon { background: var(--cool-soft); color: var(--cool); }
+.mode-icon svg { width: 24px; height: 24px; }
+.mode-card h2 { font-family: var(--display); font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+.mode-card p { margin: 0; color: var(--ink-dim); }
+.mode-card ul { margin: 0; padding-left: 18px; color: var(--ink-dim); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.mode-go { margin-top: auto; font-weight: 700; color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+.mode-card.self .mode-go { color: var(--cool); }
 
-  header.page { display: flex; flex-direction: column; gap: 4px; }
-  header.page .eyebrow {
-    font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: 0.14em;
-    font-size: 12px; color: var(--accent); font-weight: 600;
-  }
-  header.page h1 { font-size: clamp(28px, 5vw, 38px); margin: 0; font-weight: 600; text-wrap: balance; }
-  header.page p { margin: 0; color: var(--ink-dim); max-width: 66ch; font-size: 14.5px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.step-n { font-family: var(--display); font-weight: 800; font-size: 28px; color: var(--accent); line-height: 1; }
+.step h3 { font-size: 16px; }
+.step p { margin: 0; color: var(--ink-dim); font-size: 14px; }
 
-  .banner {
-    display: flex; gap: 10px; align-items: flex-start;
-    background: var(--amber-soft); border-left: 3px solid var(--amber);
-    border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--ink);
-  }
-  .banner strong { color: var(--amber); }
+/* ---------- tool screen ---------- */
+.tool-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.tool-head h1 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 4.5vw, 44px); text-transform: uppercase; line-height: 1; }
+.tool-head p { margin: 6px 0 0; color: var(--ink-dim); max-width: 64ch; }
 
-  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
-  @media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.matchup { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+.matchup .vs { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--ink-faint); padding-bottom: 6px; }
+.matchup .field { min-width: 200px; flex: 1; }
+@media (max-width: 640px) {
+  .matchup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; }
+  .matchup .field { min-width: 0; }
+  .matchup .vs { display: none; }
+  #scout-only .field:last-child { grid-column: 1 / -1; }
+}
 
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .panel h2 { font-size: 14px; margin: 0 0 14px; color: var(--ink-dim); letter-spacing: 0.08em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+.sit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 18px; align-items: start; }
+.sit-grid .wide { grid-column: span 2; }
+@media (max-width: 640px) { .sit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .sit-grid .full-sm { grid-column: 1 / -1; } }
+@media (max-width: 420px) { .sit-grid .wide { grid-column: auto; } }
+.panel-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.panel-title h2 { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.reset-link { background: none; border: none; cursor: pointer; color: var(--ink-faint); font-size: 13px; text-decoration: underline; padding: 4px; }
 
-  .group-title {
-    font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: 0.08em;
-    font-size: 12px; color: var(--accent); font-weight: 600;
-    margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line);
-  }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field .label { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.hint { font-size: 12px; color: var(--ink-faint); }
+.seg { display: flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; }
+.chip-btn { flex: 1; min-width: 0; border: 0; background: transparent; padding: 7px 6px; border-radius: 7px; font-size: 13.5px; font-weight: 600; color: var(--ink-dim); cursor: pointer; white-space: nowrap; }
+.chip-btn:hover { color: var(--ink); }
+.chip-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(14,23,38,.15); }
+.accent-seg .chip-btn.active { background: var(--accent); color: var(--accent-ink); }
+input[type="number"], select { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+select { font-weight: 500; }
+input[type="number"] { font-family: var(--mono); }
 
-  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-  .field .label { font-size: 11px; color: var(--ink-faint); letter-spacing: 0.08em; }
-  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+details.more { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink-dim); }
+details.more .sit-grid { margin-top: 14px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-dim); padding-top: 22px; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
 
-  .chip-btn {
-    flex: 1; min-width: 40px; padding: 8px 6px; border-radius: 6px;
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    font-family: "Oswald", sans-serif; font-weight: 500; font-size: 13px; cursor: pointer; text-align: center;
-  }
-  .chip-btn:hover { border-color: var(--accent); }
-  .chip-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .chip-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; box-shadow: var(--shadow); }
+.kpi .k { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.kpi .v { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1.05; overflow-wrap: anywhere; }
+.kpi .v.small { font-size: 22px; }
+.kpi .s { font-size: 13px; color: var(--ink-dim); }
+.kpi.hot { background: var(--nav); border-color: var(--nav); color: var(--nav-ink); }
+.kpi.hot .k, .kpi.hot .s { color: var(--nav-dim); }
+.kpi.hot .v { color: var(--accent); }
 
-  input[type="number"], select {
-    width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--line);
-    background: var(--surface-2); color: var(--ink);
-    font-family: "IBM Plex Mono", monospace; font-size: 14px;
-  }
-  input[type="number"]:focus, select:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
-  .hint { font-size: 11.5px; color: var(--ink-faint); }
+.results { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .results { grid-template-columns: minmax(0, 1fr); } }
+.results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.results-head h2 { font-family: var(--display); font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.results-count { color: var(--ink-faint); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.sit-chip { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 20px; background: var(--surface-2); color: var(--ink-dim); }
+.sit-chip.relaxed { background: var(--warn-soft); color: var(--warn); }
 
-  .check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-dim); }
-  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.card-list { display: flex; flex-direction: column; gap: 8px; }
+.play-card { display: grid; grid-template-columns: 40px minmax(0, 1fr) 150px 62px; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.play-card.top { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 600px) {
+  .play-card { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: "rank name" "score score" "conf conf"; row-gap: 10px; }
+  .play-card .rank { grid-area: rank; } .play-card .name-block { grid-area: name; }
+  .play-card .score-block { grid-area: score; align-items: stretch; } .play-card .conf-block { grid-area: conf; justify-content: flex-start; }
+}
+.rank { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--ink-faint); text-align: center; line-height: 1; }
+.play-card.top .rank { color: var(--accent); }
+.name-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.type-badge { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; }
+.type-badge.pass { background: var(--accent-soft); color: var(--accent-strong); }
+.type-badge.run { background: var(--cool-soft); color: var(--cool); }
+.concept-name { font-weight: 700; font-size: 15.5px; overflow-wrap: anywhere; }
+.formation-name { font-size: 13px; color: var(--ink-dim); }
+.n-note { font-size: 12px; color: var(--ink-faint); font-family: var(--mono); overflow-wrap: anywhere; }
+.tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.tag.flag { background: var(--surface-2); color: var(--ink-dim); }
+.tag.boom { background: var(--accent-soft); color: var(--accent-strong); }
+.tag.steady { background: var(--cool-soft); color: var(--cool); }
+.score-block { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+.score-num { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; }
+.score-bar-track { width: 100%; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 3px; }
+.score-sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; }
+.conf-block { display: flex; justify-content: flex-end; }
+.conf-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.conf-pill.ok { background: var(--cool-soft); color: var(--cool); }
+.conf-pill.low { background: var(--warn-soft); color: var(--warn); }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--ink-faint); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
 
-  .reset-link {
-    display: block; text-align: center; margin: 4px auto 0; font-size: 12px; color: var(--ink-faint);
-    background: none; border: none; cursor: pointer; text-decoration: underline;
-  }
+aside.side { display: flex; flex-direction: column; gap: 14px; }
+.side-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.side-card h3 { font-family: var(--display); font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.note-line { font-size: 13px; color: var(--ink-dim); }
+.note-line b { color: var(--ink); }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-dim); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 
-  .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-  .results-head h2 { font-size: 16px; margin: 0; }
-  .results-count { color: var(--ink-dim); font-size: 13px; }
+.scout-box { display: flex; flex-direction: column; gap: 12px; }
+.scout-box h3 { font-family: var(--display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) { .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stat .k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.stat .v { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; }
+.cmp { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.cmp .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--cool); }
+.cmp .lg { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--ink); }
+.stat .lgt { font-size: 12px; color: var(--ink-faint); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .sit-chip {
-    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; padding: 4px 9px; border-radius: 20px;
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-dim);
-  }
-  .sit-chip.relaxed { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+/* ---------- how it works ---------- */
+.prose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .prose { grid-template-columns: minmax(0, 1fr); } }
+.prose .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.prose h3 { font-family: var(--display); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+.prose p { margin: 0; color: var(--ink-dim); font-size: 14.5px; max-width: 65ch; }
 
-  .notes { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-  .note-line { font-size: 12.5px; color: var(--ink-dim); }
-  .note-line b { color: var(--ink); font-weight: 600; }
-
-  .scout-box {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-    padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .scout-box h3 { margin: 0; font-size: 13px; color: var(--ink-dim); letter-spacing: 0.08em; }
-  .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 560px) { .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .stat .k { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
-  .stat .v { font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 600; }
-  .stat .lg { font-size: 11.5px; color: var(--ink-faint); }
-
-  .card-list { display: flex; flex-direction: column; gap: 8px; }
-
-  .play-card {
-    display: grid; grid-template-columns: 34px minmax(0, 1fr) 92px 52px; align-items: center; gap: 14px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
-  }
-  @media (max-width: 560px) {
-    .play-card { grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "rank name" "score score" "conf conf"; row-gap: 8px; }
-    .play-card .rank { grid-area: rank; }
-    .play-card .name-block { grid-area: name; }
-    .play-card .score-block { grid-area: score; align-items: flex-start; }
-    .play-card .conf-block { grid-area: conf; justify-self: start; }
-  }
-
-  .rank { font-family: "IBM Plex Mono", monospace; color: var(--ink-faint); font-size: 13px; text-align: center; }
-  .name-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-  .type-badge { font-family: "Oswald", sans-serif; font-size: 10.5px; letter-spacing: 0.06em; font-weight: 600; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
-  .type-badge.run { background: var(--good-soft); color: var(--good); }
-  .type-badge.pass { background: var(--amber-soft); color: var(--amber); }
-
-  .concept-name { font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
-  .formation-name { font-size: 12.5px; color: var(--ink-dim); }
-  .n-note { font-size: 11.5px; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; overflow-wrap: anywhere; }
-
-  .tag { font-size: 10.5px; padding: 2px 7px; border-radius: 20px; font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
-  .tag.flag { background: var(--surface-2); color: var(--ink-dim); border: 1px solid var(--line); }
-  .tag.boom { background: var(--warn-soft); color: var(--warn); }
-  .tag.steady { background: var(--good-soft); color: var(--good); }
-
-  .score-block { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-  .score-num { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 600; }
-  .score-bar-track { width: 78px; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-  .score-bar-fill { height: 100%; border-radius: 3px; }
-  .score-sub { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
-
-  .conf-block { display: flex; justify-content: flex-end; }
-  .conf-pill { font-size: 10px; font-family: "IBM Plex Mono", monospace; padding: 3px 7px; border-radius: 20px; white-space: nowrap; }
-  .conf-pill.low { background: var(--warn-soft); color: var(--warn); }
-  .conf-pill.ok { background: var(--good-soft); color: var(--good); }
-
-  .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-faint); font-size: 14px; background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; }
-
-  details.explainer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
-  details.explainer summary {
-    cursor: pointer; font-family: "Oswald", sans-serif; font-size: 13px; letter-spacing: 0.05em;
-    text-transform: uppercase; color: var(--accent); font-weight: 600;
-  }
-  .explainer-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--ink-dim); max-width: 78ch; }
-  .explainer-body b { color: var(--ink); }
-
-  footer.note { font-size: 12px; color: var(--ink-faint); text-align: center; padding-top: 4px; max-width: 80ch; margin-inline: auto; }
-  footer.note a { color: var(--ink-dim); }
+footer.site { border-top: 1px solid var(--line); padding-block: 22px 30px; color: var(--ink-faint); font-size: 13px; }
+footer.site a { color: var(--ink-dim); }
+@media (prefers-reduced-motion: reduce) { .mode-card { transition: none; } }
 </style>
-
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-
-<div class="wrap">
-  <header class="page">
-    <span class="eyebrow">Sports Predictive Model</span>
-    <h1>NFL Call Sheet</h1>
-    <p>Pick a situation and see every play concept ranked 1 to 10 by expected points added, with how often each one stays on schedule. Built on four seasons of public NFL data so the method can be tested at real volume.</p>
-  </header>
-
-  <div class="banner">
-    <span aria-hidden="true">&#9888;</span>
-    <span><strong>NFL data, not college.</strong> <span id="banner-counts"></span> The rankings show how the model behaves at volume and should not be handed to college coaches as their own.</span>
+</head>
+<body>
+<header class="topbar gutter">
+  <div class="container">
+    <a class="brand" href="#home" aria-label="NFL Call Sheet home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 19 19 5"/><path d="M9 5H5v4"/><circle cx="17" cy="17" r="2.5"/><path d="M4.5 13.5 10.5 19.5"/></svg></span>
+      <span class="brand-name">Call Sheet</span>
+    </a>
+    <nav class="tabs" aria-label="Screens">
+      <a class="tab" href="#home" data-route="home">Home</a>
+      <a class="tab" href="#opponent-scout" data-route="opponent-scout">Opponent Scout</a>
+      <a class="tab" href="#self-scout" data-route="self-scout">Self Scout</a>
+      <a class="tab" href="#how-it-works" data-route="how-it-works">How It Works</a>
+    </nav>
   </div>
+</header>
 
-  <div class="layout">
-    <div class="panel">
-      <h2>Situation</h2>
-      <form id="query-form" autocomplete="off">
-        <div class="field">
-          <span class="label">Mode</span>
-          <div class="btn-row" id="mode-group">
-            <button type="button" class="chip-btn active" data-val="situation">Situation</button>
-            <button type="button" class="chip-btn" data-val="scout">Self scout</button>
-          </div>
+<main class="gutter">
+  <div class="container">
+
+    <!-- HOME -->
+    <section class="screen" id="screen-home" data-screen="home">
+      <div class="hero">
+        <span class="eyebrow">NFL Call Sheet</span>
+        <h1>Call what has worked in this exact spot</h1>
+        <p>Set the down, distance, field position and personnel. Every matching play from four NFL seasons is pulled and each kind of call is ranked 1 to 10 by the value it added and how often it stayed on schedule.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b class="num" id="stat-plays">133,636</b><span>run and pass plays</span></div>
+          <div class="hero-stat"><b id="stat-seasons">4</b><span>seasons, <span id="stat-range">2022 to 2025</span></span></div>
+          <div class="hero-stat"><b>32</b><span>teams</span></div>
+          <div class="hero-stat"><b>1 to 10</b><span>score for every call</span></div>
         </div>
+      </div>
 
-        <div class="field">
-          <span class="label">Play type</span>
-          <div class="btn-row" id="call-group">
-            <button type="button" class="chip-btn" data-val="both">Both</button>
-            <button type="button" class="chip-btn active" data-val="pass">Pass</button>
-            <button type="button" class="chip-btn" data-val="run">Run</button>
-          </div>
+      <div class="mode-cards">
+        <a class="mode-card" href="#opponent-scout">
+          <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></span>
+          <h2>Opponent Scout</h2>
+          <p>Rank every call league wide for a situation, then narrow it to one opponent and the defensive look you expect.</p>
+          <ul><li>Pick the defense you are facing</li><li>Filter by package, coverage and blitz</li><li>See boom or bust calls at a glance</li></ul>
+          <span class="mode-go">Open Opponent Scout &rarr;</span>
+        </a>
+        <a class="mode-card self" href="#self-scout">
+          <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h2>Self Scout</h2>
+          <p>Pick your team and this week's opponent. Your plays are reweighted by the looks that defense shows most.</p>
+          <ul><li>Your team against their tendencies</li><li>League or your own history</li><li>See which calls move up or down</li></ul>
+          <span class="mode-go">Open Self Scout &rarr;</span>
+        </a>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="step-n">01</span><h3>Set the situation</h3><p>Down, distance, yards to the end zone, personnel, hash and clock. Leave anything blank to include it all.</p></div>
+        <div class="step"><span class="step-n">02</span><h3>Read the ranking</h3><p>The big number ranks the value a call added. The small one ranks how often it stayed on schedule.</p></div>
+        <div class="step"><span class="step-n">03</span><h3>Check the sample</h3><p>Solid means at least 30 plays. Thin samples are pulled toward the average so one lucky game cannot fake a 10.</p></div>
+      </div>
+    </section>
+
+    <!-- TOOL (shared by both scout screens) -->
+    <section class="screen" id="screen-tool" data-screen="tool" hidden>
+      <div class="tool-head">
+        <div>
+          <span class="eyebrow" id="tool-eyebrow">Opponent Scout</span>
+          <h1 id="tool-title">Opponent Scout</h1>
+          <p id="tool-sub"></p>
         </div>
+      </div>
 
-        <div class="field">
-          <span class="label">Detail level</span>
-          <div class="btn-row" id="level-group">
-            <button type="button" class="chip-btn" data-val="detail">Exact call</button>
-            <button type="button" class="chip-btn active" data-val="formation_family">Formation + family</button>
-            <button type="button" class="chip-btn" data-val="family">Family</button>
-          </div>
-          <span class="hint" id="level-hint"></span>
-        </div>
-
-        <div class="field">
-          <span class="label">Down</span>
-          <div class="btn-row" id="down-group">
-            <button type="button" class="chip-btn" data-val="1">1st</button>
-            <button type="button" class="chip-btn active" data-val="2">2nd</button>
-            <button type="button" class="chip-btn" data-val="3">3rd</button>
-            <button type="button" class="chip-btn" data-val="4">4th</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="label" for="distance">Distance to go (yards)</label>
-          <input type="number" id="distance" min="1" max="40" placeholder="e.g. 7" value="7">
-          <span class="hint">Short is 1 to 2, medium 3 to 6, long 7 and up. Blank includes any distance.</span>
-        </div>
-
-        <div class="field">
-          <label class="label" for="ytg">Yards to end zone</label>
-          <input type="number" id="ytg" min="1" max="99" placeholder="e.g. 65">
-          <span class="hint">Blank includes any field position.</span>
-        </div>
-
-        <div class="field">
-          <label class="label" for="personnel">Offensive personnel</label>
-          <select id="personnel"><option value="">Any</option></select>
-          <span class="hint">First digit is running backs, second is tight ends.</span>
-        </div>
-
-        <div class="field">
-          <span class="label">Hash</span>
-          <div class="btn-row" id="hash-group">
-            <button type="button" class="chip-btn" data-val="0">Left</button>
-            <button type="button" class="chip-btn" data-val="1">Mid</button>
-            <button type="button" class="chip-btn" data-val="2">Right</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="label" for="game-state">Clock</label>
-          <select id="game-state">
-            <option value="">Any</option>
-            <option value="0">Normal</option>
-            <option value="1">Two minute</option>
-          </select>
-        </div>
-
-        <div id="situation-only">
-          <div class="group-title">Opponent defense</div>
+      <form id="query-form" autocomplete="off" class="screen" style="gap:18px">
+        <div id="situation-only" class="matchup">
           <div class="field">
-            <label class="label" for="opponent">Opponent</label>
-            <select id="opponent"><option value="">Any team</option></select>
+            <label class="label" for="opponent">Defense you are facing</label>
+            <select id="opponent"><option value="">Any team (league wide)</option></select>
           </div>
           <div class="field">
             <label class="label" for="pkg">Defensive package</label>
-            <select id="pkg">
-              <option value="">Any</option>
-              <option value="0">Base (4 or fewer DBs)</option>
-              <option value="1">Nickel (5 DBs)</option>
-              <option value="2">Dime (6 or more DBs)</option>
-            </select>
+            <select id="pkg"><option value="">Any</option><option value="0">Base (4 or fewer DBs)</option><option value="1">Nickel (5 DBs)</option><option value="2">Dime (6 or more DBs)</option></select>
           </div>
           <div class="field">
             <label class="label" for="shell">Coverage</label>
-            <select id="shell">
-              <option value="">Any</option>
-              <option value="1">Zone</option>
-              <option value="0">Man</option>
-            </select>
+            <select id="shell"><option value="">Any</option><option value="1">Zone</option><option value="0">Man</option></select>
           </div>
           <div class="field">
             <label class="label" for="blitz">Blitz</label>
-            <select id="blitz">
-              <option value="">Any</option>
-              <option value="1">Blitz</option>
-              <option value="0">No blitz</option>
-            </select>
-            <span class="hint">Coverage and blitz are only known after the snap. Setting them shows what works against that style, and they only apply to pass plays.</span>
+            <select id="blitz"><option value="">Any</option><option value="1">Blitz</option><option value="0">No blitz</option></select>
           </div>
         </div>
 
-        <div id="scout-only" hidden>
-          <div class="group-title">Self scout</div>
+        <div id="scout-only" class="matchup" hidden>
           <div class="field">
-            <label class="label" for="own-team">Our team</label>
+            <label class="label" for="own-team">Your team</label>
             <select id="own-team"></select>
           </div>
+          <span class="vs" aria-hidden="true">VS</span>
           <div class="field">
-            <label class="label" for="scout-opp">Upcoming opponent</label>
+            <label class="label" for="scout-opp">This week's opponent</label>
             <select id="scout-opp"></select>
           </div>
           <div class="field">
             <span class="label">History to score</span>
-            <div class="btn-row" id="history-group">
-              <button type="button" class="chip-btn" data-val="team">Our team</button>
-              <button type="button" class="chip-btn active" data-val="league">League</button>
+            <div class="seg" id="history-group">
+              <button type="button" class="chip-btn" data-val="team">Your team only</button>
+              <button type="button" class="chip-btn active" data-val="league">All 32 teams</button>
             </div>
-            <span class="hint">One team's plays run thin quickly. League history is the optimistic version.</span>
           </div>
         </div>
 
-        <div class="group-title">Display</div>
-        <label class="check" for="hide-low"><input type="checkbox" id="hide-low" checked> Hide concepts under 30 plays</label>
-        <button type="button" class="reset-link" id="reset-btn">Clear situation</button>
+        <div class="panel">
+          <div class="panel-title"><h2>Situation</h2><button type="button" class="reset-link" id="reset-btn">Clear situation</button></div>
+          <div class="sit-grid">
+            <div class="field full-sm">
+              <span class="label">Down</span>
+              <div class="seg accent-seg" id="down-group">
+                <button type="button" class="chip-btn" data-val="1">1st</button>
+                <button type="button" class="chip-btn active" data-val="2">2nd</button>
+                <button type="button" class="chip-btn" data-val="3">3rd</button>
+                <button type="button" class="chip-btn" data-val="4">4th</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="distance">Yards to go</label>
+              <input type="number" id="distance" min="1" max="40" placeholder="Any" value="7">
+            </div>
+            <div class="field">
+              <label class="label" for="ytg">Yards to end zone</label>
+              <input type="number" id="ytg" min="1" max="99" placeholder="Any">
+            </div>
+            <div class="field full-sm">
+              <span class="label">Play type</span>
+              <div class="seg" id="call-group">
+                <button type="button" class="chip-btn" data-val="both">Both</button>
+                <button type="button" class="chip-btn active" data-val="pass">Pass</button>
+                <button type="button" class="chip-btn" data-val="run">Run</button>
+              </div>
+            </div>
+          </div>
+          <details class="more">
+            <summary>More filters: personnel, hash, clock, detail level</summary>
+            <div class="sit-grid">
+              <div class="field">
+                <label class="label" for="personnel">Personnel</label>
+                <select id="personnel"><option value="">Any</option></select>
+              </div>
+              <div class="field">
+                <span class="label">Hash</span>
+                <div class="seg" id="hash-group">
+                  <button type="button" class="chip-btn" data-val="0">Left</button>
+                  <button type="button" class="chip-btn" data-val="1">Mid</button>
+                  <button type="button" class="chip-btn" data-val="2">Right</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="game-state">Clock</label>
+                <select id="game-state"><option value="">Any</option><option value="0">Normal</option><option value="1">Two minute</option></select>
+              </div>
+              <div class="field wide full-sm">
+                <span class="label">Detail level</span>
+                <div class="seg" id="level-group">
+                  <button type="button" class="chip-btn" data-val="detail">Exact call</button>
+                  <button type="button" class="chip-btn active" data-val="formation_family">Formation + family</button>
+                  <button type="button" class="chip-btn" data-val="family">Family</button>
+                </div>
+                <span class="hint" id="level-hint"></span>
+              </div>
+              <label class="check full-sm" for="hide-low"><input type="checkbox" id="hide-low" checked> Hide calls under 30 plays</label>
+            </div>
+          </details>
+        </div>
       </form>
-    </div>
 
-    <div style="min-width:0">
-      <div class="results-head">
-        <h2 class="label" id="results-title">Results</h2>
-        <span class="results-count" id="results-count"></span>
+      <div class="kpis" id="kpis"></div>
+
+      <div id="scout-box" class="panel scout-box" hidden></div>
+
+      <div class="results">
+        <div style="min-width:0">
+          <div class="results-head">
+            <h2 id="results-title">Ranked calls</h2>
+            <span class="results-count" id="results-count"></span>
+          </div>
+          <div class="chips" id="sit-chips"></div>
+          <div class="card-list" id="card-list"></div>
+        </div>
+        <aside class="side">
+          <div class="side-card"><h3>Reading the cards</h3>
+            <div class="legend-row"><span class="dot" style="background:var(--accent)"></span>7 to 10: among the best calls here</div>
+            <div class="legend-row"><span class="dot" style="background:var(--cool)"></span>4 to 7: middle of the pack</div>
+            <div class="legend-row"><span class="dot" style="background:var(--low)"></span>Under 4: has struggled here</div>
+            <div class="note-line">The big number ranks value added (EPA). The small number ranks how often the call stayed on schedule.</div>
+          </div>
+          <div class="side-card"><h3>Notes</h3><div class="notes" id="notes"></div></div>
+        </aside>
       </div>
-      <div class="chips" id="sit-chips"></div>
-      <div id="scout-box" class="scout-box" hidden></div>
-      <div class="notes" id="notes"></div>
-      <div class="card-list" id="card-list"></div>
-    </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="screen" id="screen-how" data-screen="how-it-works" hidden>
+      <div class="tool-head"><div><span class="eyebrow">Method</span><h1>How it works</h1><p>What the numbers mean, where they come from, and what they cannot tell you.</p></div></div>
+      <div class="prose">
+        <div class="card"><h3>A play concept</h3><p>The call type, the formation, and the detail of the call: gap and direction for runs, the route of the target plus play action, RPO or trick flags for passes. The public data only charts the route of the primary target, so it is coarser than a full playbook.</p></div>
+        <div class="card"><h3>Detail level</h3><p>Exact call ranks every call on its own. Formation + family groups calls into a run or pass family and keeps the formation. Family drops the formation too. Run families are inside, tackle and outside. Pass families are screen, checkdown, quick game, intermediate and deep. Coarser levels give bigger samples and steadier rankings but blur out standout calls.</p></div>
+        <div class="card"><h3>EPA and on schedule</h3><p>EPA (expected points added) is the value of each snap, averaged over every time that call was made in the matching situation. On schedule means gaining 40 percent of the yards to go on first down, 60 percent on second, and all of it on third and fourth. Turnovers always count as misses.</p></div>
+        <div class="card"><h3>Scores from 1 to 10</h3><p>Each call is ranked against the others in the same situation, once for EPA (the big number) and once for on schedule rate (the small one). Both are pulled toward the situation average when a call has few plays, so one lucky game cannot fake a 10.</p></div>
+        <div class="card"><h3>Boom or bust, and steady</h3><p>Boom or bust appears when a call ranks well on EPA but poorly on staying on schedule: it pays off on average and misses often, like deep shots. Steady is the reverse, a call that keeps drives moving without big gains.</p></div>
+        <div class="card"><h3>Why two scores, not one</h3><p>Rankings built on 2022 and 2023 and checked on 2024 and 2025 matched later EPA with a rank correlation of 0.53 for EPA alone and 0.49 when on schedule rate was blended in. On schedule rate is just as stable on its own, so it measures something different. That is why the two sit side by side.</p></div>
+        <div class="card"><h3>Confidence and widening</h3><p>Solid means at least 30 plays behind the number, low means 10 to 29, and calls under 10 plays are not ranked. If your filters leave fewer than 150 plays, the least important one is loosened first: opponent, blitz, coverage, package, clock, hash, personnel, distance, then field zone. Down is never loosened. Loosened filters show as an amber chip.</p></div>
+        <div class="card"><h3>Self scout</h3><p>Your plays in the situation are each counted in proportion to how often this week's opponent shows the defensive look that play faced: package, coverage and blitz for passes, package and box count for runs. The big number is the score against that opponent; the small line shows the change from all defenses.</p></div>
+        <div class="card"><h3>Outcomes that are not calls</h3><p>Dropbacks with no target (mostly sacks and throwaways), scrambles and botched handoffs are listed in the notes, not ranked, because nobody can call them. They still count in the situation average.</p></div>
+        <div class="card"><h3>Limits</h3><p>These are observed results, not experiments. Teams choose plays based on the situation and the opponent, so a high EPA call may partly reflect good timing. EPA comes from the nflverse model.</p></div>
+      </div>
+    </section>
+
+    <footer class="site">
+      <div>Data: <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> play by play (from nflfastR), with participation and charting data from FTN Data via nflverse, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY SA 4.0</a>. Regular seasons <span id="foot-seasons"></span>. The data was combined, grouped and turned into scores for this page.</div>
+      <div style="margin-top:6px">Independent project. Not affiliated with or endorsed by the NFL or FTN Data. Built by Sean Tetteh.</div>
+    </footer>
   </div>
-
-  <details class="explainer">
-    <summary>What am I looking at?</summary>
-    <div class="explainer-body">
-      <div><b>A play concept</b> is the call type, the formation, and the detail of the call: gap and direction for runs, the route of the target plus play action, RPO or trick flags for passes. The public data only charts the route of the primary target, so it is coarser than a full playbook.</div>
-      <div><b>Detail level.</b> Exact call ranks every call on its own. Formation + family groups calls into a run or pass family and keeps the formation. Family drops the formation too. Run families are inside (middle, guards, QB sneak), tackle, and outside (ends). Pass families group the route of the target: screen, checkdown, quick game, intermediate, and deep. Coarser levels give bigger samples and steadier rankings, but they blur out standout specific calls. In the reliability test the family level matched later EPA with a rank correlation of 0.64 against 0.53 for exact calls, while its top three picks beat the situation by less (0.34 EPA against 0.43). The families are a draft grouping to review with a coach.</div>
-      <div><b>EPA</b> (expected points added) is the value of each snap, averaged over every time that concept was called in the matching situation. <b>On schedule</b> is how often it gained 40 percent of the yards to go on first down, 60 percent on second, and all of it on third and fourth, with turnovers always counting as misses.</div>
-      <div><b>Scores from 1 to 10</b> rank each concept against the others in the same situation, once for EPA (the big number) and once for on schedule rate (the small one). Both are pulled toward the situation average when a concept has few plays, so one lucky game cannot fake a 10.</div>
-      <div><b>Boom or bust</b> appears when a play ranks well on EPA but poorly on staying on schedule: it pays off on average and misses often, like deep go routes. <b>Steady</b> is the reverse, a play that keeps drives moving without big gains.</div>
-      <div><b>Does on schedule rate make the ranking more reliable?</b> Not for predicting future EPA. Rankings built on 2022 and 2023 and checked on 2024 and 2025 matched later EPA with a rank correlation of 0.53 for EPA alone and 0.49 for EPA plus on schedule rate. It is just as stable on its own, so it measures something different, which is why the two are shown side by side.</div>
-      <div><b>Outcomes that are not calls.</b> Dropbacks with no target (mostly sacks and throwaways), scrambles, and botched handoffs are shown as a note, not ranked, because a coach cannot call them. They still count in the situation average.</div>
-      <div><b>Confidence.</b> "Solid" means at least 30 plays behind the number. "Low" means 10 to 29. Concepts under 10 plays are not ranked at all.</div>
-      <div><b>Widened situation.</b> If your filters leave fewer than 150 plays, the tool loosens the least important one first (opponent, blitz, coverage, package, clock, hash, personnel, distance, then field zone). Down is never loosened. Anything loosened shows as an amber chip.</div>
-      <div><b>Self scout</b> takes your plays in the situation and counts each one in proportion to how often the opponent shows the defensive look that play faced (package, coverage, blitz for passes; package and box count for runs). The big number is the score against that opponent, the small one is the score against all defenses. With the league as history, an opponent's tendencies barely move the order. With one team's history the samples are too thin to trust.</div>
-      <div><b>Limits.</b> These are observed results, not experiments. Teams choose plays based on the situation and the opponent, so a high EPA play may have been called in good spots. EPA comes from the nflverse model.</div>
-    </div>
-  </details>
-
-  <footer class="note">Data: <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noopener">nflverse</a> play by play, with participation and charting data from FTN Data (CC BY SA 4.0), regular seasons <span id="foot-seasons"></span>. Matching and scoring mirror play_model.py, which reads the standard core schema.</footer>
-</div>
+</main>
 
 <script>
 const META = {"n":133636,"u8cols":["down","dbin","zone","pers","hash","gs","def","pos","pkg","shell","blitz","box","look","succ"],"teams":["ARI","ATL","BAL","BUF","CAR","CHI","CIN","CLE","DAL","DEN","DET","GB","HOU","IND","JAX","KC","LA","LAC","LV","MIA","MIN","NE","NO","NYG","NYJ","PHI","PIT","SEA","SF","TB","TEN","WAS"],"personnel":[{"code":"11","n":83023},{"code":"12","n":29476},{"code":"21","n":9649},{"code":"13","n":5404},{"code":"22","n":2888},{"code":"10","n":1118},{"code":"20","n":777},{"code":"01","n":501},{"code":"02","n":434},{"code":"23","n":156},{"code":"03","n":85},{"code":"14","n":48},{"code":"31","n":36},{"code":"00","n":16},{"code":"30","n":10},{"code":"32","n":8},{"code":"04","n":5},{"code":"40","n":2}],"looks":["base|?|BLITZ","base|?|NO BLITZ","base|MAN|BLITZ","base|MAN|NO BLITZ","base|ZONE|BLITZ","base|ZONE|NO BLITZ","base|box HEAVY","base|box LIGHT","base|box NORMAL","dime|?|BLITZ","dime|?|NO BLITZ","dime|MAN|BLITZ","dime|MAN|NO BLITZ","dime|ZONE|BLITZ","dime|ZONE|NO BLITZ","dime|box HEAVY","dime|box LIGHT","dime|box NORMAL","nickel|?|BLITZ","nickel|?|NO BLITZ","nickel|MAN|BLITZ","nickel|MAN|NO BLITZ","nickel|ZONE|BLITZ","nickel|ZONE|NO BLITZ","nickel|box HEAVY","nickel|box LIGHT","nickel|box NORMAL"],"concepts":[{"c":"PASS | EMPTY | CORNER","t":0,"o":0},{"c":"PASS | EMPTY | CORNER +PA","t":0,"o":0},{"c":"PASS | EMPTY | CROSS","t":0,"o":0},{"c":"PASS | EMPTY | CROSS +PA","t":0,"o":0},{"c":"PASS | EMPTY | CROSS +RPO","t":0,"o":0},{"c":"PASS | EMPTY | CROSS +TRICK","t":0,"o":0},{"c":"PASS | EMPTY | FLAT","t":0,"o":0},{"c":"PASS | EMPTY | FLAT +PA","t":0,"o":0},{"c":"PASS | EMPTY | FLAT +RPO","t":0,"o":0},{"c":"PASS | EMPTY | GO","t":0,"o":0},{"c":"PASS | EMPTY | GO +PA","t":0,"o":0},{"c":"PASS | EMPTY | GO +TRICK","t":0,"o":0},{"c":"PASS | EMPTY | HITCH","t":0,"o":0},{"c":"PASS | EMPTY | HITCH +PA","t":0,"o":0},{"c":"PASS | EMPTY | HITCH +RPO","t":0,"o":0},{"c":"PASS | EMPTY | IN","t":0,"o":0},{"c":"PASS | EMPTY | NO TARGET","t":0,"o":1},{"c":"PASS | EMPTY | NO TARGET +PA","t":0,"o":1},{"c":"PASS | EMPTY | OUT","t":0,"o":0},{"c":"PASS | EMPTY | OUT +PA","t":0,"o":0},{"c":"PASS | EMPTY | POST","t":0,"o":0},{"c":"PASS | EMPTY | SCRAMBLE","t":0,"o":2},{"c":"PASS | EMPTY | SCRAMBLE +RPO","t":0,"o":2},{"c":"PASS | EMPTY | SCREEN","t":0,"o":0},{"c":"PASS | EMPTY | SCREEN +PA","t":0,"o":0},{"c":"PASS | EMPTY | SCREEN +RPO","t":0,"o":0},{"c":"PASS | EMPTY | SCREEN +TRICK","t":0,"o":0},{"c":"PASS | EMPTY | SLANT","t":0,"o":0},{"c":"PASS | EMPTY | SLANT +RPO","t":0,"o":0},{"c":"PASS | I_FORM | ANGLE","t":0,"o":0},{"c":"PASS | I_FORM | ANGLE +PA","t":0,"o":0},{"c":"PASS | I_FORM | CORNER","t":0,"o":0},{"c":"PASS | I_FORM | CORNER +PA","t":0,"o":0},{"c":"PASS | I_FORM | CROSS","t":0,"o":0},{"c":"PASS | I_FORM | CROSS +PA","t":0,"o":0},{"c":"PASS | I_FORM | CROSS +PA +RPO","t":0,"o":0},{"c":"PASS | I_FORM | CROSS +PA +TRICK","t":0,"o":0},{"c":"PASS | I_FORM | CROSS +RPO","t":0,"o":0},{"c":"PASS | I_FORM | CROSS +TRICK","t":0,"o":0},{"c":"PASS | I_FORM | FLAT","t":0,"o":0},{"c":"PASS | I_FORM | FLAT +PA","t":0,"o":0},{"c":"PASS | I_FORM | GO","t":0,"o":0},{"c":"PASS | I_FORM | GO +PA","t":0,"o":0},{"c":"PASS | I_FORM | HITCH","t":0,"o":0},{"c":"PASS | I_FORM | HITCH +PA","t":0,"o":0},{"c":"PASS | I_FORM | IN","t":0,"o":0},{"c":"PASS | I_FORM | IN +PA","t":0,"o":0},{"c":"PASS | I_FORM | IN +TRICK","t":0,"o":0},{"c":"PASS | I_FORM | NO TARGET","t":0,"o":1},{"c":"PASS | I_FORM | NO TARGET +PA","t":0,"o":1},{"c":"PASS | I_FORM | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | I_FORM | OUT","t":0,"o":0},{"c":"PASS | I_FORM | OUT +PA","t":0,"o":0},{"c":"PASS | I_FORM | POST","t":0,"o":0},{"c":"PASS | I_FORM | POST +PA","t":0,"o":0},{"c":"PASS | I_FORM | SCRAMBLE","t":0,"o":2},{"c":"PASS | I_FORM | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | I_FORM | SCREEN","t":0,"o":0},{"c":"PASS | I_FORM | SCREEN +PA","t":0,"o":0},{"c":"PASS | I_FORM | SCREEN +PA +TRICK","t":0,"o":0},{"c":"PASS | I_FORM | SLANT","t":0,"o":0},{"c":"PASS | I_FORM | SLANT +PA","t":0,"o":0},{"c":"PASS | I_FORM | WHEEL","t":0,"o":0},{"c":"PASS | I_FORM | WHEEL +PA","t":0,"o":0},{"c":"PASS | JUMBO | CORNER +PA","t":0,"o":0},{"c":"PASS | JUMBO | CROSS","t":0,"o":0},{"c":"PASS | JUMBO | CROSS +PA","t":0,"o":0},{"c":"PASS | JUMBO | FLAT","t":0,"o":0},{"c":"PASS | JUMBO | FLAT +PA","t":0,"o":0},{"c":"PASS | JUMBO | FLAT +TRICK","t":0,"o":0},{"c":"PASS | JUMBO | GO +PA","t":0,"o":0},{"c":"PASS | JUMBO | HITCH","t":0,"o":0},{"c":"PASS | JUMBO | NO TARGET +PA","t":0,"o":1},{"c":"PASS | JUMBO | OUT","t":0,"o":0},{"c":"PASS | JUMBO | OUT +PA","t":0,"o":0},{"c":"PASS | JUMBO | POST +PA","t":0,"o":0},{"c":"PASS | JUMBO | SCRAMBLE","t":0,"o":2},{"c":"PASS | JUMBO | SLANT +PA","t":0,"o":0},{"c":"PASS | PISTOL | ANGLE","t":0,"o":0},{"c":"PASS | PISTOL | ANGLE +PA","t":0,"o":0},{"c":"PASS | PISTOL | CORNER","t":0,"o":0},{"c":"PASS | PISTOL | CORNER +PA","t":0,"o":0},{"c":"PASS | PISTOL | CORNER +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | CORNER +RPO","t":0,"o":0},{"c":"PASS | PISTOL | CORNER +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | CROSS","t":0,"o":0},{"c":"PASS | PISTOL | CROSS +PA","t":0,"o":0},{"c":"PASS | PISTOL | CROSS +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | CROSS +RPO","t":0,"o":0},{"c":"PASS | PISTOL | DEEP OUT","t":0,"o":0},{"c":"PASS | PISTOL | DEEP OUT +PA","t":0,"o":0},{"c":"PASS | PISTOL | DEEP OUT +RPO","t":0,"o":0},{"c":"PASS | PISTOL | FLAT","t":0,"o":0},{"c":"PASS | PISTOL | FLAT +PA","t":0,"o":0},{"c":"PASS | PISTOL | FLAT +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | FLAT +RPO","t":0,"o":0},{"c":"PASS | PISTOL | FLAT +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | GO","t":0,"o":0},{"c":"PASS | PISTOL | GO +PA","t":0,"o":0},{"c":"PASS | PISTOL | GO +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | GO +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | GO +RPO","t":0,"o":0},{"c":"PASS | PISTOL | GO +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | HITCH","t":0,"o":0},{"c":"PASS | PISTOL | HITCH +PA","t":0,"o":0},{"c":"PASS | PISTOL | HITCH +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | HITCH +RPO","t":0,"o":0},{"c":"PASS | PISTOL | HITCH/CURL","t":0,"o":0},{"c":"PASS | PISTOL | HITCH/CURL +PA","t":0,"o":0},{"c":"PASS | PISTOL | HITCH/CURL +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | HITCH/CURL +RPO","t":0,"o":0},{"c":"PASS | PISTOL | IN","t":0,"o":0},{"c":"PASS | PISTOL | IN +PA","t":0,"o":0},{"c":"PASS | PISTOL | IN +RPO","t":0,"o":0},{"c":"PASS | PISTOL | IN/DIG","t":0,"o":0},{"c":"PASS | PISTOL | IN/DIG +PA","t":0,"o":0},{"c":"PASS | PISTOL | IN/DIG +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | IN/DIG +RPO","t":0,"o":0},{"c":"PASS | PISTOL | NO TARGET","t":0,"o":1},{"c":"PASS | PISTOL | NO TARGET +PA","t":0,"o":1},{"c":"PASS | PISTOL | NO TARGET +PA +RPO","t":0,"o":1},{"c":"PASS | PISTOL | NO TARGET +PA +TRICK","t":0,"o":1},{"c":"PASS | PISTOL | NO TARGET +RPO","t":0,"o":1},{"c":"PASS | PISTOL | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | PISTOL | OUT","t":0,"o":0},{"c":"PASS | PISTOL | OUT +PA","t":0,"o":0},{"c":"PASS | PISTOL | OUT +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | OUT +RPO","t":0,"o":0},{"c":"PASS | PISTOL | POST","t":0,"o":0},{"c":"PASS | PISTOL | POST +PA","t":0,"o":0},{"c":"PASS | PISTOL | POST +RPO","t":0,"o":0},{"c":"PASS | PISTOL | QUICK OUT","t":0,"o":0},{"c":"PASS | PISTOL | QUICK OUT +PA","t":0,"o":0},{"c":"PASS | PISTOL | QUICK OUT +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | QUICK OUT +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | QUICK OUT +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SCRAMBLE","t":0,"o":2},{"c":"PASS | PISTOL | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | PISTOL | SCRAMBLE +PA +RPO","t":0,"o":2},{"c":"PASS | PISTOL | SCRAMBLE +RPO","t":0,"o":2},{"c":"PASS | PISTOL | SCREEN","t":0,"o":0},{"c":"PASS | PISTOL | SCREEN +PA","t":0,"o":0},{"c":"PASS | PISTOL | SCREEN +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SCREEN +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | SCREEN +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SCREEN +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | SHALLOW CROSS/DRAG","t":0,"o":0},{"c":"PASS | PISTOL | SHALLOW CROSS/DRAG +PA","t":0,"o":0},{"c":"PASS | PISTOL | SHALLOW CROSS/DRAG +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SHALLOW CROSS/DRAG +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | SLANT","t":0,"o":0},{"c":"PASS | PISTOL | SLANT +PA","t":0,"o":0},{"c":"PASS | PISTOL | SLANT +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SLANT +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SWING","t":0,"o":0},{"c":"PASS | PISTOL | SWING +PA","t":0,"o":0},{"c":"PASS | PISTOL | SWING +PA +RPO","t":0,"o":0},{"c":"PASS | PISTOL | SWING +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | SWING +RPO","t":0,"o":0},{"c":"PASS | PISTOL | TEXAS/ANGLE","t":0,"o":0},{"c":"PASS | PISTOL | TEXAS/ANGLE +PA","t":0,"o":0},{"c":"PASS | PISTOL | WHEEL","t":0,"o":0},{"c":"PASS | PISTOL | WHEEL +PA","t":0,"o":0},{"c":"PASS | PISTOL | WHEEL +PA +TRICK","t":0,"o":0},{"c":"PASS | PISTOL | WHEEL +RPO","t":0,"o":0},{"c":"PASS | PISTOL | WHEEL +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | ANGLE","t":0,"o":0},{"c":"PASS | SHOTGUN | ANGLE +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | ANGLE +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | CORNER +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +RPO +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | CROSS +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | DEEP OUT","t":0,"o":0},{"c":"PASS | SHOTGUN | DEEP OUT +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | DEEP OUT +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | DEEP OUT +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | DEEP OUT +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | FLAT","t":0,"o":0},{"c":"PASS | SHOTGUN | FLAT +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | FLAT +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | FLAT +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | FLAT +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | GO","t":0,"o":0},{"c":"PASS | SHOTGUN | GO +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | GO +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | GO +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | GO +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | GO +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | HITCH/CURL +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | IN","t":0,"o":0},{"c":"PASS | SHOTGUN | IN +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | IN +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | IN +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | IN/DIG +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | NO TARGET","t":0,"o":1},{"c":"PASS | SHOTGUN | NO TARGET +PA","t":0,"o":1},{"c":"PASS | SHOTGUN | NO TARGET +PA +RPO","t":0,"o":1},{"c":"PASS | SHOTGUN | NO TARGET +PA +TRICK","t":0,"o":1},{"c":"PASS | SHOTGUN | NO TARGET +RPO","t":0,"o":1},{"c":"PASS | SHOTGUN | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | SHOTGUN | OUT","t":0,"o":0},{"c":"PASS | SHOTGUN | OUT +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | OUT +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | OUT +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | POST","t":0,"o":0},{"c":"PASS | SHOTGUN | POST +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | POST +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | POST +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | POST +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | QUICK OUT +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SCRAMBLE","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +PA +RPO","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +PA +RPO +TRICK","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +PA +TRICK","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +RPO","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +RPO +TRICK","t":0,"o":2},{"c":"PASS | SHOTGUN | SCRAMBLE +TRICK","t":0,"o":2},{"c":"PASS | SHOTGUN | SCREEN","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +PA +RPO +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +RPO +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SCREEN +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SHALLOW CROSS/DRAG +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SLANT","t":0,"o":0},{"c":"PASS | SHOTGUN | SLANT +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | SLANT +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SLANT +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SLANT +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | SWING","t":0,"o":0},{"c":"PASS | SHOTGUN | SWING +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | SWING +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SWING +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | SWING +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | TEXAS/ANGLE","t":0,"o":0},{"c":"PASS | SHOTGUN | TEXAS/ANGLE +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL +PA","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL +PA +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL +PA +TRICK","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL +RPO","t":0,"o":0},{"c":"PASS | SHOTGUN | WHEEL +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | ANGLE","t":0,"o":0},{"c":"PASS | SINGLEBACK | ANGLE +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | CORNER","t":0,"o":0},{"c":"PASS | SINGLEBACK | CORNER +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS +PA +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS +PA +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | CROSS +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | FLAT","t":0,"o":0},{"c":"PASS | SINGLEBACK | FLAT +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | FLAT +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | FLAT +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | GO","t":0,"o":0},{"c":"PASS | SINGLEBACK | GO +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | GO +PA +RPO +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | GO +PA +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | GO +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | HITCH","t":0,"o":0},{"c":"PASS | SINGLEBACK | HITCH +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | HITCH +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | IN","t":0,"o":0},{"c":"PASS | SINGLEBACK | IN +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | IN +PA +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | IN +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | NO TARGET","t":0,"o":1},{"c":"PASS | SINGLEBACK | NO TARGET +PA","t":0,"o":1},{"c":"PASS | SINGLEBACK | NO TARGET +PA +RPO","t":0,"o":1},{"c":"PASS | SINGLEBACK | NO TARGET +PA +TRICK","t":0,"o":1},{"c":"PASS | SINGLEBACK | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | SINGLEBACK | OUT","t":0,"o":0},{"c":"PASS | SINGLEBACK | OUT +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | OUT +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | OUT +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | POST","t":0,"o":0},{"c":"PASS | SINGLEBACK | POST +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | POST +PA +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | POST +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCRAMBLE","t":0,"o":2},{"c":"PASS | SINGLEBACK | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | SINGLEBACK | SCRAMBLE +RPO","t":0,"o":2},{"c":"PASS | SINGLEBACK | SCRAMBLE +TRICK","t":0,"o":2},{"c":"PASS | SINGLEBACK | SCREEN","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCREEN +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCREEN +PA +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCREEN +PA +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCREEN +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | SCREEN +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | SLANT","t":0,"o":0},{"c":"PASS | SINGLEBACK | SLANT +PA","t":0,"o":0},{"c":"PASS | SINGLEBACK | SLANT +PA +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | SLANT +RPO","t":0,"o":0},{"c":"PASS | SINGLEBACK | SLANT +TRICK","t":0,"o":0},{"c":"PASS | SINGLEBACK | WHEEL +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | CORNER","t":0,"o":0},{"c":"PASS | UNDER CENTER | CORNER +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | CORNER +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | CORNER +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | CORNER +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | DEEP OUT","t":0,"o":0},{"c":"PASS | UNDER CENTER | DEEP OUT +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | DEEP OUT +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | DEEP OUT +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | GO","t":0,"o":0},{"c":"PASS | UNDER CENTER | GO +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | GO +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | GO +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | HITCH/CURL","t":0,"o":0},{"c":"PASS | UNDER CENTER | HITCH/CURL +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | HITCH/CURL +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | HITCH/CURL +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | HITCH/CURL +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | IN/DIG","t":0,"o":0},{"c":"PASS | UNDER CENTER | IN/DIG +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | IN/DIG +PA +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | IN/DIG +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | IN/DIG +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | NO TARGET","t":0,"o":1},{"c":"PASS | UNDER CENTER | NO TARGET +PA","t":0,"o":1},{"c":"PASS | UNDER CENTER | NO TARGET +PA +TRICK","t":0,"o":1},{"c":"PASS | UNDER CENTER | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | UNDER CENTER | POST","t":0,"o":0},{"c":"PASS | UNDER CENTER | POST +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | POST +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | POST +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT +PA +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | QUICK OUT +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCRAMBLE","t":0,"o":2},{"c":"PASS | UNDER CENTER | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | UNDER CENTER | SCRAMBLE +PA +TRICK","t":0,"o":2},{"c":"PASS | UNDER CENTER | SCRAMBLE +RPO","t":0,"o":2},{"c":"PASS | UNDER CENTER | SCRAMBLE +TRICK","t":0,"o":2},{"c":"PASS | UNDER CENTER | SCREEN","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCREEN +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCREEN +PA +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCREEN +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCREEN +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | SCREEN +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SHALLOW CROSS/DRAG","t":0,"o":0},{"c":"PASS | UNDER CENTER | SHALLOW CROSS/DRAG +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | SHALLOW CROSS/DRAG +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SHALLOW CROSS/DRAG +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SLANT","t":0,"o":0},{"c":"PASS | UNDER CENTER | SLANT +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | SLANT +PA +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | SLANT +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | SWING","t":0,"o":0},{"c":"PASS | UNDER CENTER | SWING +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | SWING +PA +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | SWING +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | SWING +RPO","t":0,"o":0},{"c":"PASS | UNDER CENTER | TEXAS/ANGLE","t":0,"o":0},{"c":"PASS | UNDER CENTER | TEXAS/ANGLE +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | WHEEL","t":0,"o":0},{"c":"PASS | UNDER CENTER | WHEEL +PA","t":0,"o":0},{"c":"PASS | UNDER CENTER | WHEEL +PA +TRICK","t":0,"o":0},{"c":"PASS | UNDER CENTER | WHEEL +TRICK","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | DEEP OUT","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | DEEP OUT +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | DEEP OUT +TRICK","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | FLAT +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | GO","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | GO +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | GO +TRICK","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | HITCH/CURL","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | HITCH/CURL +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | IN/DIG","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | IN/DIG +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | NO TARGET","t":0,"o":1},{"c":"PASS | UNKNOWN FORMATION | NO TARGET +PA","t":0,"o":1},{"c":"PASS | UNKNOWN FORMATION | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | UNKNOWN FORMATION | POST","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | QUICK OUT","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | QUICK OUT +TRICK","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | SCRAMBLE","t":0,"o":2},{"c":"PASS | UNKNOWN FORMATION | SCRAMBLE +PA","t":0,"o":2},{"c":"PASS | UNKNOWN FORMATION | SCREEN","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | SCREEN +PA","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | SHALLOW CROSS/DRAG","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | SHALLOW CROSS/DRAG +TRICK","t":0,"o":0},{"c":"PASS | UNKNOWN FORMATION | SWING","t":0,"o":0},{"c":"PASS | WILDCAT | CORNER","t":0,"o":0},{"c":"PASS | WILDCAT | CORNER +PA +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | CROSS","t":0,"o":0},{"c":"PASS | WILDCAT | CROSS +PA","t":0,"o":0},{"c":"PASS | WILDCAT | CROSS +PA +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | CROSS +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | FLAT +PA +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | FLAT +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | GO","t":0,"o":0},{"c":"PASS | WILDCAT | GO +TRICK","t":0,"o":0},{"c":"PASS | WILDCAT | HITCH","t":0,"o":0},{"c":"PASS | WILDCAT | NO TARGET","t":0,"o":1},{"c":"PASS | WILDCAT | NO TARGET +PA","t":0,"o":1},{"c":"PASS | WILDCAT | NO TARGET +TRICK","t":0,"o":1},{"c":"PASS | WILDCAT | OUT","t":0,"o":0},{"c":"PASS | WILDCAT | OUT +PA","t":0,"o":0},{"c":"PASS | WILDCAT | POST","t":0,"o":0},{"c":"PASS | WILDCAT | POST +PA","t":0,"o":0},{"c":"PASS | WILDCAT | POST +RPO","t":0,"o":0},{"c":"PASS | WILDCAT | SCRAMBLE","t":0,"o":2},{"c":"PASS | WILDCAT | SCREEN","t":0,"o":0},{"c":"RUN | EMPTY | LEFT END","t":1,"o":0},{"c":"RUN | EMPTY | LEFT GUARD","t":1,"o":0},{"c":"RUN | EMPTY | LEFT TACKLE","t":1,"o":0},{"c":"RUN | EMPTY | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | EMPTY | MIDDLE","t":1,"o":0},{"c":"RUN | EMPTY | QB SNEAK","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT END","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT GUARD","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | EMPTY | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | EMPTY | UNKNOWN","t":1,"o":3},{"c":"RUN | I_FORM | LEFT END","t":1,"o":0},{"c":"RUN | I_FORM | LEFT GUARD","t":1,"o":0},{"c":"RUN | I_FORM | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | I_FORM | LEFT TACKLE","t":1,"o":0},{"c":"RUN | I_FORM | MIDDLE","t":1,"o":0},{"c":"RUN | I_FORM | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | I_FORM | QB SNEAK","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT END","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT GUARD","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | I_FORM | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | I_FORM | UNKNOWN","t":1,"o":3},{"c":"RUN | JUMBO | LEFT END","t":1,"o":0},{"c":"RUN | JUMBO | LEFT GUARD","t":1,"o":0},{"c":"RUN | JUMBO | LEFT TACKLE","t":1,"o":0},{"c":"RUN | JUMBO | MIDDLE","t":1,"o":0},{"c":"RUN | JUMBO | QB SNEAK","t":1,"o":0},{"c":"RUN | JUMBO | RIGHT END","t":1,"o":0},{"c":"RUN | JUMBO | RIGHT GUARD","t":1,"o":0},{"c":"RUN | JUMBO | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | JUMBO | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | PISTOL | LEFT END","t":1,"o":0},{"c":"RUN | PISTOL | LEFT END +RPO","t":1,"o":0},{"c":"RUN | PISTOL | LEFT GUARD","t":1,"o":0},{"c":"RUN | PISTOL | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | PISTOL | LEFT TACKLE","t":1,"o":0},{"c":"RUN | PISTOL | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | PISTOL | MIDDLE","t":1,"o":0},{"c":"RUN | PISTOL | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | PISTOL | QB SNEAK","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT END","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT GUARD","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | PISTOL | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | PISTOL | UNKNOWN","t":1,"o":3},{"c":"RUN | PISTOL | UNKNOWN +RPO","t":1,"o":3},{"c":"RUN | SHOTGUN | LEFT","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT END","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT END +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT GUARD","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT TACKLE","t":1,"o":0},{"c":"RUN | SHOTGUN | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | MIDDLE","t":1,"o":0},{"c":"RUN | SHOTGUN | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | QB SNEAK","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT END","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT GUARD","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | SHOTGUN | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | SHOTGUN | UNKNOWN","t":1,"o":3},{"c":"RUN | SHOTGUN | UNKNOWN +RPO","t":1,"o":3},{"c":"RUN | SINGLEBACK | LEFT END","t":1,"o":0},{"c":"RUN | SINGLEBACK | LEFT END +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | LEFT GUARD","t":1,"o":0},{"c":"RUN | SINGLEBACK | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | LEFT TACKLE","t":1,"o":0},{"c":"RUN | SINGLEBACK | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | MIDDLE","t":1,"o":0},{"c":"RUN | SINGLEBACK | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | QB SNEAK","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT END","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT GUARD","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | SINGLEBACK | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | SINGLEBACK | UNKNOWN","t":1,"o":3},{"c":"RUN | UNDER CENTER | LEFT END","t":1,"o":0},{"c":"RUN | UNDER CENTER | LEFT END +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | LEFT GUARD","t":1,"o":0},{"c":"RUN | UNDER CENTER | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | LEFT TACKLE","t":1,"o":0},{"c":"RUN | UNDER CENTER | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | MIDDLE","t":1,"o":0},{"c":"RUN | UNDER CENTER | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | QB SNEAK","t":1,"o":0},{"c":"RUN | UNDER CENTER | QB SNEAK +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT END","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT GUARD","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | UNDER CENTER | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | UNDER CENTER | UNKNOWN","t":1,"o":3},{"c":"RUN | UNDER CENTER | UNKNOWN +RPO","t":1,"o":3},{"c":"RUN | UNKNOWN FORMATION | LEFT END","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | LEFT GUARD","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | LEFT TACKLE","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | MIDDLE","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | MIDDLE +RPO","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | QB SNEAK","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | RIGHT","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | RIGHT END","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | RIGHT GUARD","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | UNKNOWN FORMATION | UNKNOWN","t":1,"o":3},{"c":"RUN | WILDCAT | LEFT END","t":1,"o":0},{"c":"RUN | WILDCAT | LEFT END +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | LEFT GUARD","t":1,"o":0},{"c":"RUN | WILDCAT | LEFT GUARD +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | LEFT TACKLE","t":1,"o":0},{"c":"RUN | WILDCAT | LEFT TACKLE +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | MIDDLE","t":1,"o":0},{"c":"RUN | WILDCAT | QB SNEAK","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT END","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT END +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT GUARD","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT GUARD +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT TACKLE","t":1,"o":0},{"c":"RUN | WILDCAT | RIGHT TACKLE +RPO","t":1,"o":0},{"c":"RUN | WILDCAT | UNKNOWN","t":1,"o":3}],"concepts2":["PASS | EMPTY | CHECKDOWN","PASS | EMPTY | CHECKDOWN +PA","PASS | EMPTY | CHECKDOWN +RPO","PASS | EMPTY | DEEP","PASS | EMPTY | DEEP +PA","PASS | EMPTY | DEEP +TRICK","PASS | EMPTY | INTERMEDIATE","PASS | EMPTY | INTERMEDIATE +PA","PASS | EMPTY | INTERMEDIATE +RPO","PASS | EMPTY | INTERMEDIATE +TRICK","PASS | EMPTY | OTHER","PASS | EMPTY | OTHER +PA","PASS | EMPTY | OTHER +RPO","PASS | EMPTY | QUICK","PASS | EMPTY | QUICK +PA","PASS | EMPTY | QUICK +RPO","PASS | EMPTY | SCREEN","PASS | EMPTY | SCREEN +PA","PASS | EMPTY | SCREEN +RPO","PASS | EMPTY | SCREEN +TRICK","PASS | I_FORM | CHECKDOWN","PASS | I_FORM | CHECKDOWN +PA","PASS | I_FORM | DEEP","PASS | I_FORM | DEEP +PA","PASS | I_FORM | INTERMEDIATE","PASS | I_FORM | INTERMEDIATE +PA","PASS | I_FORM | INTERMEDIATE +PA +RPO","PASS | I_FORM | INTERMEDIATE +PA +TRICK","PASS | I_FORM | INTERMEDIATE +RPO","PASS | I_FORM | INTERMEDIATE +TRICK","PASS | I_FORM | OTHER","PASS | I_FORM | OTHER +PA","PASS | I_FORM | OTHER +TRICK","PASS | I_FORM | QUICK","PASS | I_FORM | QUICK +PA","PASS | I_FORM | SCREEN","PASS | I_FORM | SCREEN +PA","PASS | I_FORM | SCREEN +PA +TRICK","PASS | JUMBO | CHECKDOWN","PASS | JUMBO | CHECKDOWN +PA","PASS | JUMBO | CHECKDOWN +TRICK","PASS | JUMBO | DEEP +PA","PASS | JUMBO | INTERMEDIATE","PASS | JUMBO | INTERMEDIATE +PA","PASS | JUMBO | OTHER","PASS | JUMBO | OTHER +PA","PASS | JUMBO | QUICK","PASS | JUMBO | QUICK +PA","PASS | PISTOL | CHECKDOWN","PASS | PISTOL | CHECKDOWN +PA","PASS | PISTOL | CHECKDOWN +PA +RPO","PASS | PISTOL | CHECKDOWN +PA +TRICK","PASS | PISTOL | CHECKDOWN +RPO","PASS | PISTOL | CHECKDOWN +TRICK","PASS | PISTOL | DEEP","PASS | PISTOL | DEEP +PA","PASS | PISTOL | DEEP +PA +RPO","PASS | PISTOL | DEEP +PA +TRICK","PASS | PISTOL | DEEP +RPO","PASS | PISTOL | DEEP +TRICK","PASS | PISTOL | INTERMEDIATE","PASS | PISTOL | INTERMEDIATE +PA","PASS | PISTOL | INTERMEDIATE +PA +RPO","PASS | PISTOL | INTERMEDIATE +RPO","PASS | PISTOL | INTERMEDIATE +TRICK","PASS | PISTOL | OTHER","PASS | PISTOL | OTHER +PA","PASS | PISTOL | OTHER +PA +RPO","PASS | PISTOL | OTHER +PA +TRICK","PASS | PISTOL | OTHER +RPO","PASS | PISTOL | OTHER +TRICK","PASS | PISTOL | QUICK","PASS | PISTOL | QUICK +PA","PASS | PISTOL | QUICK +PA +RPO","PASS | PISTOL | QUICK +PA +TRICK","PASS | PISTOL | QUICK +RPO","PASS | PISTOL | SCREEN","PASS | PISTOL | SCREEN +PA","PASS | PISTOL | SCREEN +PA +RPO","PASS | PISTOL | SCREEN +PA +TRICK","PASS | PISTOL | SCREEN +RPO","PASS | PISTOL | SCREEN +TRICK","PASS | SHOTGUN | CHECKDOWN","PASS | SHOTGUN | CHECKDOWN +PA","PASS | SHOTGUN | CHECKDOWN +PA +RPO","PASS | SHOTGUN | CHECKDOWN +PA +TRICK","PASS | SHOTGUN | CHECKDOWN +RPO","PASS | SHOTGUN | CHECKDOWN +TRICK","PASS | SHOTGUN | DEEP","PASS | SHOTGUN | DEEP +PA","PASS | SHOTGUN | DEEP +PA +RPO","PASS | SHOTGUN | DEEP +PA +TRICK","PASS | SHOTGUN | DEEP +RPO","PASS | SHOTGUN | DEEP +TRICK","PASS | SHOTGUN | INTERMEDIATE","PASS | SHOTGUN | INTERMEDIATE +PA","PASS | SHOTGUN | INTERMEDIATE +PA +RPO","PASS | SHOTGUN | INTERMEDIATE +PA +TRICK","PASS | SHOTGUN | INTERMEDIATE +RPO","PASS | SHOTGUN | INTERMEDIATE +RPO +TRICK","PASS | SHOTGUN | INTERMEDIATE +TRICK","PASS | SHOTGUN | OTHER","PASS | SHOTGUN | OTHER +PA","PASS | SHOTGUN | OTHER +PA +RPO","PASS | SHOTGUN | OTHER +PA +RPO +TRICK","PASS | SHOTGUN | OTHER +PA +TRICK","PASS | SHOTGUN | OTHER +RPO","PASS | SHOTGUN | OTHER +RPO +TRICK","PASS | SHOTGUN | OTHER +TRICK","PASS | SHOTGUN | QUICK","PASS | SHOTGUN | QUICK +PA","PASS | SHOTGUN | QUICK +PA +RPO","PASS | SHOTGUN | QUICK +PA +TRICK","PASS | SHOTGUN | QUICK +RPO","PASS | SHOTGUN | QUICK +TRICK","PASS | SHOTGUN | SCREEN","PASS | SHOTGUN | SCREEN +PA","PASS | SHOTGUN | SCREEN +PA +RPO","PASS | SHOTGUN | SCREEN +PA +RPO +TRICK","PASS | SHOTGUN | SCREEN +PA +TRICK","PASS | SHOTGUN | SCREEN +RPO","PASS | SHOTGUN | SCREEN +RPO +TRICK","PASS | SHOTGUN | SCREEN +TRICK","PASS | SINGLEBACK | CHECKDOWN","PASS | SINGLEBACK | CHECKDOWN +PA","PASS | SINGLEBACK | CHECKDOWN +RPO","PASS | SINGLEBACK | CHECKDOWN +TRICK","PASS | SINGLEBACK | DEEP","PASS | SINGLEBACK | DEEP +PA","PASS | SINGLEBACK | DEEP +PA +RPO","PASS | SINGLEBACK | DEEP +PA +RPO +TRICK","PASS | SINGLEBACK | DEEP +PA +TRICK","PASS | SINGLEBACK | DEEP +TRICK","PASS | SINGLEBACK | INTERMEDIATE","PASS | SINGLEBACK | INTERMEDIATE +PA","PASS | SINGLEBACK | INTERMEDIATE +PA +RPO","PASS | SINGLEBACK | INTERMEDIATE +PA +TRICK","PASS | SINGLEBACK | INTERMEDIATE +RPO","PASS | SINGLEBACK | INTERMEDIATE +TRICK","PASS | SINGLEBACK | OTHER","PASS | SINGLEBACK | OTHER +PA","PASS | SINGLEBACK | OTHER +PA +RPO","PASS | SINGLEBACK | OTHER +PA +TRICK","PASS | SINGLEBACK | OTHER +RPO","PASS | SINGLEBACK | OTHER +TRICK","PASS | SINGLEBACK | QUICK","PASS | SINGLEBACK | QUICK +PA","PASS | SINGLEBACK | QUICK +PA +RPO","PASS | SINGLEBACK | QUICK +RPO","PASS | SINGLEBACK | QUICK +TRICK","PASS | SINGLEBACK | SCREEN","PASS | SINGLEBACK | SCREEN +PA","PASS | SINGLEBACK | SCREEN +PA +RPO","PASS | SINGLEBACK | SCREEN +PA +TRICK","PASS | SINGLEBACK | SCREEN +RPO","PASS | SINGLEBACK | SCREEN +TRICK","PASS | UNDER CENTER | CHECKDOWN","PASS | UNDER CENTER | CHECKDOWN +PA","PASS | UNDER CENTER | CHECKDOWN +PA +RPO","PASS | UNDER CENTER | CHECKDOWN +PA +TRICK","PASS | UNDER CENTER | CHECKDOWN +RPO","PASS | UNDER CENTER | DEEP","PASS | UNDER CENTER | DEEP +PA","PASS | UNDER CENTER | DEEP +PA +TRICK","PASS | UNDER CENTER | DEEP +RPO","PASS | UNDER CENTER | DEEP +TRICK","PASS | UNDER CENTER | INTERMEDIATE","PASS | UNDER CENTER | INTERMEDIATE +PA","PASS | UNDER CENTER | INTERMEDIATE +PA +RPO","PASS | UNDER CENTER | INTERMEDIATE +PA +TRICK","PASS | UNDER CENTER | INTERMEDIATE +TRICK","PASS | UNDER CENTER | OTHER","PASS | UNDER CENTER | OTHER +PA","PASS | UNDER CENTER | OTHER +PA +TRICK","PASS | UNDER CENTER | OTHER +RPO","PASS | UNDER CENTER | OTHER +TRICK","PASS | UNDER CENTER | QUICK","PASS | UNDER CENTER | QUICK +PA","PASS | UNDER CENTER | QUICK +PA +RPO","PASS | UNDER CENTER | QUICK +PA +TRICK","PASS | UNDER CENTER | QUICK +RPO","PASS | UNDER CENTER | QUICK +TRICK","PASS | UNDER CENTER | SCREEN","PASS | UNDER CENTER | SCREEN +PA","PASS | UNDER CENTER | SCREEN +PA +RPO","PASS | UNDER CENTER | SCREEN +PA +TRICK","PASS | UNDER CENTER | SCREEN +RPO","PASS | UNDER CENTER | SCREEN +TRICK","PASS | UNKNOWN FORMATION | CHECKDOWN","PASS | UNKNOWN FORMATION | CHECKDOWN +PA","PASS | UNKNOWN FORMATION | DEEP","PASS | UNKNOWN FORMATION | DEEP +PA","PASS | UNKNOWN FORMATION | DEEP +TRICK","PASS | UNKNOWN FORMATION | INTERMEDIATE","PASS | UNKNOWN FORMATION | INTERMEDIATE +PA","PASS | UNKNOWN FORMATION | INTERMEDIATE +TRICK","PASS | UNKNOWN FORMATION | OTHER","PASS | UNKNOWN FORMATION | OTHER +PA","PASS | UNKNOWN FORMATION | OTHER +TRICK","PASS | UNKNOWN FORMATION | QUICK","PASS | UNKNOWN FORMATION | QUICK +PA","PASS | UNKNOWN FORMATION | QUICK +TRICK","PASS | UNKNOWN FORMATION | SCREEN","PASS | UNKNOWN FORMATION | SCREEN +PA","PASS | WILDCAT | CHECKDOWN +PA +TRICK","PASS | WILDCAT | CHECKDOWN +TRICK","PASS | WILDCAT | DEEP","PASS | WILDCAT | DEEP +PA","PASS | WILDCAT | DEEP +PA +TRICK","PASS | WILDCAT | DEEP +RPO","PASS | WILDCAT | DEEP +TRICK","PASS | WILDCAT | INTERMEDIATE","PASS | WILDCAT | INTERMEDIATE +PA","PASS | WILDCAT | INTERMEDIATE +PA +TRICK","PASS | WILDCAT | INTERMEDIATE +TRICK","PASS | WILDCAT | OTHER","PASS | WILDCAT | OTHER +PA","PASS | WILDCAT | OTHER +TRICK","PASS | WILDCAT | QUICK","PASS | WILDCAT | SCREEN","RUN | EMPTY | INSIDE","RUN | EMPTY | INSIDE +RPO","RUN | EMPTY | OUTSIDE","RUN | EMPTY | OUTSIDE +RPO","RUN | EMPTY | TACKLE","RUN | EMPTY | TACKLE +RPO","RUN | EMPTY | UNKNOWN","RUN | I_FORM | INSIDE","RUN | I_FORM | INSIDE +RPO","RUN | I_FORM | OUTSIDE","RUN | I_FORM | OUTSIDE +RPO","RUN | I_FORM | TACKLE","RUN | I_FORM | TACKLE +RPO","RUN | I_FORM | UNKNOWN","RUN | JUMBO | INSIDE","RUN | JUMBO | OUTSIDE","RUN | JUMBO | TACKLE","RUN | JUMBO | TACKLE +RPO","RUN | PISTOL | INSIDE","RUN | PISTOL | INSIDE +RPO","RUN | PISTOL | OUTSIDE","RUN | PISTOL | OUTSIDE +RPO","RUN | PISTOL | TACKLE","RUN | PISTOL | TACKLE +RPO","RUN | PISTOL | UNKNOWN","RUN | PISTOL | UNKNOWN +RPO","RUN | SHOTGUN | INSIDE","RUN | SHOTGUN | INSIDE +RPO","RUN | SHOTGUN | OUTSIDE","RUN | SHOTGUN | OUTSIDE +RPO","RUN | SHOTGUN | TACKLE","RUN | SHOTGUN | TACKLE +RPO","RUN | SHOTGUN | UNKNOWN","RUN | SHOTGUN | UNKNOWN +RPO","RUN | SINGLEBACK | INSIDE","RUN | SINGLEBACK | INSIDE +RPO","RUN | SINGLEBACK | OUTSIDE","RUN | SINGLEBACK | OUTSIDE +RPO","RUN | SINGLEBACK | TACKLE","RUN | SINGLEBACK | TACKLE +RPO","RUN | SINGLEBACK | UNKNOWN","RUN | UNDER CENTER | INSIDE","RUN | UNDER CENTER | INSIDE +RPO","RUN | UNDER CENTER | OUTSIDE","RUN | UNDER CENTER | OUTSIDE +RPO","RUN | UNDER CENTER | TACKLE","RUN | UNDER CENTER | TACKLE +RPO","RUN | UNDER CENTER | UNKNOWN","RUN | UNDER CENTER | UNKNOWN +RPO","RUN | UNKNOWN FORMATION | INSIDE","RUN | UNKNOWN FORMATION | INSIDE +RPO","RUN | UNKNOWN FORMATION | OUTSIDE","RUN | UNKNOWN FORMATION | TACKLE","RUN | UNKNOWN FORMATION | UNKNOWN","RUN | WILDCAT | INSIDE","RUN | WILDCAT | INSIDE +RPO","RUN | WILDCAT | OUTSIDE","RUN | WILDCAT | OUTSIDE +RPO","RUN | WILDCAT | TACKLE","RUN | WILDCAT | TACKLE +RPO","RUN | WILDCAT | UNKNOWN"],"concepts1":["PASS | CHECKDOWN","PASS | CHECKDOWN +PA","PASS | CHECKDOWN +PA +RPO","PASS | CHECKDOWN +PA +TRICK","PASS | CHECKDOWN +RPO","PASS | CHECKDOWN +TRICK","PASS | DEEP","PASS | DEEP +PA","PASS | DEEP +PA +RPO","PASS | DEEP +PA +RPO +TRICK","PASS | DEEP +PA +TRICK","PASS | DEEP +RPO","PASS | DEEP +TRICK","PASS | INTERMEDIATE","PASS | INTERMEDIATE +PA","PASS | INTERMEDIATE +PA +RPO","PASS | INTERMEDIATE +PA +TRICK","PASS | INTERMEDIATE +RPO","PASS | INTERMEDIATE +RPO +TRICK","PASS | INTERMEDIATE +TRICK","PASS | OTHER","PASS | OTHER +PA","PASS | OTHER +PA +RPO","PASS | OTHER +PA +RPO +TRICK","PASS | OTHER +PA +TRICK","PASS | OTHER +RPO","PASS | OTHER +RPO +TRICK","PASS | OTHER +TRICK","PASS | QUICK","PASS | QUICK +PA","PASS | QUICK +PA +RPO","PASS | QUICK +PA +TRICK","PASS | QUICK +RPO","PASS | QUICK +TRICK","PASS | SCREEN","PASS | SCREEN +PA","PASS | SCREEN +PA +RPO","PASS | SCREEN +PA +RPO +TRICK","PASS | SCREEN +PA +TRICK","PASS | SCREEN +RPO","PASS | SCREEN +RPO +TRICK","PASS | SCREEN +TRICK","RUN | INSIDE","RUN | INSIDE +RPO","RUN | OUTSIDE","RUN | OUTSIDE +RPO","RUN | TACKLE","RUN | TACKLE +RPO","RUN | UNKNOWN","RUN | UNKNOWN +RPO"],"family_notes":{"PASS|SCREEN":"screen","PASS|CHECKDOWN":"flat, swing, angle","PASS|QUICK":"slant, hitch, short out","PASS|INTERMEDIATE":"out, in, cross","PASS|DEEP":"go, post, corner, wheel","RUN|INSIDE":"middle, guards, QB sneak","RUN|TACKLE":"left or right tackle","RUN|OUTSIDE":"left or right end"},"outcomes":["","no target (mostly sacks and throwaways)","scramble","botched run (mostly fumbles)"],"seasons":[2022,2025]};
@@ -567,7 +622,7 @@ function scoreConcepts(matched, weights, level) {
     r.confidence = r.nEff >= CONF_N ? "ok" : "low";
   });
   rows.sort((a, b) => b.scoreEpa - a.scoreEpa);
-  return { rows, outcomes, hidden, hiddenPlays, total };
+  return { rows, outcomes, hidden, hiddenPlays, total, bucketEpa, bucketSucc };
 }
 
 function opponentProfile(oppIdx, down, dbin) {
@@ -681,7 +736,7 @@ function titleCase(s) {
 }
 const FAMILY_LABEL = { INSIDE: "Inside runs", TACKLE: "Tackle runs", OUTSIDE: "Outside runs", SCREEN: "Screens",
   CHECKDOWN: "Checkdowns", QUICK: "Quick game", INTERMEDIATE: "Intermediate", DEEP: "Deep shots", OTHER: "Other", UNKNOWN: "Other" };
-const FAMILY_NOTE = META.family_notes || {};   // what each family includes, written by the export from the shared vocabulary
+const FAMILY_NOTE = META.family_notes || {};
 const LEVEL_NAME = { detail: "exact call", formation_family: "formation and family", family: "family" };
 const LEVEL_HINT = {
   detail: "Every exact call on its own: formation, gap or route, and play action or RPO.",
@@ -708,25 +763,41 @@ function parseConcept(concept, level) {
   }
   return { type, formation, detail, flags };
 }
-function scoreColor(score) { return score >= 7 ? "var(--good)" : score >= 4 ? "var(--warn)" : "var(--low)"; }
+function scoreColor(score) { return score >= 7 ? "var(--accent)" : score >= 4 ? "var(--cool)" : "var(--low)"; }
+
+// ---- routing: each tab is its own screen
+const ROUTES = ["home", "opponent-scout", "self-scout", "how-it-works"];
+let route = "home";
+function currentRoute() { const h = location.hash.replace("#", ""); return ROUTES.includes(h) ? h : "home"; }
+function show() {
+  route = currentRoute();
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.route === route ? "page" : "false"));
+  $("screen-home").hidden = route !== "home";
+  $("screen-tool").hidden = !(route === "opponent-scout" || route === "self-scout");
+  $("screen-how").hidden = route !== "how-it-works";
+  if (route === "opponent-scout" || route === "self-scout") render();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", show);
 
 // ---- form wiring
 META.personnel.filter(p => p.n >= 300).sort((a, b) => b.n - a.n).forEach(p => {
   const o = document.createElement("option");
   o.value = META.personnel.findIndex(x => x.code === p.code);
-  const rb = p.code[0], te = p.code[1];
-  o.textContent = `${p.code}  (${rb} RB, ${te} TE)`;
+  o.textContent = `${p.code}  (${p.code[0]} RB, ${p.code[1]} TE)`;
   $("personnel").appendChild(o);
 });
 const teamsSorted = META.teams.map((t, i) => ({ t, i })).sort((a, b) => a.t.localeCompare(b.t));
 teamsSorted.forEach(({ t, i }) => {
-  [["opponent", true], ["own-team", false], ["scout-opp", false]].forEach(([id, withAny]) => {
+  ["opponent", "own-team", "scout-opp"].forEach(id => {
     const o = document.createElement("option"); o.value = i; o.textContent = teamLabel(t); $(id).appendChild(o);
   });
 });
 $("own-team").value = META.teams.indexOf("DET");
 $("scout-opp").value = META.teams.indexOf("KC");
-$("banner-counts").textContent = `${fmtN(N)} run and pass plays from ${META.seasons[0]} to ${META.seasons[1]}.`;
+$("stat-plays").textContent = fmtN(N);
+$("stat-seasons").textContent = META.seasons[1] - META.seasons[0] + 1;
+$("stat-range").textContent = `${META.seasons[0]} to ${META.seasons[1]}`;
 $("foot-seasons").textContent = `${META.seasons[0]} to ${META.seasons[1]}`;
 
 function setupChipGroup(groupId, required) {
@@ -740,7 +811,6 @@ function setupChipGroup(groupId, required) {
     render();
   });
 }
-setupChipGroup("mode-group", true);
 setupChipGroup("call-group", true);
 setupChipGroup("level-group", true);
 setupChipGroup("history-group", true);
@@ -752,10 +822,8 @@ const selVal = id => { const v = $(id).value; return v === "" ? null : parseInt(
 $("query-form").addEventListener("input", render);
 $("query-form").addEventListener("submit", e => { e.preventDefault(); render(); });
 $("reset-btn").addEventListener("click", () => {
-  $("query-form").reset();
   ["down-group", "hash-group"].forEach(id => [...$(id).children].forEach(c => c.classList.remove("active")));
-  $("distance").value = ""; $("ytg").value = "";
-  $("own-team").value = META.teams.indexOf("DET"); $("scout-opp").value = META.teams.indexOf("KC");
+  ["distance", "ytg", "personnel", "game-state", "opponent", "pkg", "shell", "blitz"].forEach(id => { $(id).value = ""; });
   render();
 });
 
@@ -763,7 +831,7 @@ function readState() {
   const down = chipVal("down-group");
   const d = $("distance").value !== "" ? parseFloat($("distance").value) : null;
   const y = $("ytg").value !== "" ? parseFloat($("ytg").value) : null;
-  const mode = chipVal("mode-group");
+  const mode = route === "self-scout" ? "scout" : "situation";
   const call = chipVal("call-group");
   const level = chipVal("level-group") || "formation_family";
   const active = {};
@@ -786,50 +854,46 @@ function readState() {
 
 function chipLabel(dim, v) {
   switch (dim) {
-    case "down": return `Down: ${ORD[v]}`;
+    case "down": return `${ORD[v]} down`;
     case "distance_bin": return `Distance: ${DIST_LABEL[v]}`;
-    case "field_zone": return `Zone: ${ZONE_LABEL[v]}`;
-    case "personnel": return `Personnel: ${META.personnel[v].code}`;
-    case "hash": return `Hash: ${HASH_LABEL[v]}`;
-    case "game_state": return `Clock: ${v === 1 ? "Two minute" : "Normal"}`;
-    case "opponent": return `Opponent: ${META.teams[v]}`;
-    case "def_package": return `Package: ${PKG_LABEL[v]}`;
-    case "coverage_shell": return `Coverage: ${v === 1 ? "Zone" : "Man"}`;
-    case "blitz": return `Blitz: ${v === 1 ? "Yes" : "No"}`;
+    case "field_zone": return ZONE_LABEL[v];
+    case "personnel": return `Personnel ${META.personnel[v].code}`;
+    case "hash": return `${HASH_LABEL[v]} hash`;
+    case "game_state": return v === 1 ? "Two minute" : "Normal clock";
+    case "opponent": return `vs ${META.teams[v]}`;
+    case "def_package": return PKG_LABEL[v];
+    case "coverage_shell": return v === 1 ? "Zone" : "Man";
+    case "blitz": return v === 1 ? "Blitz" : "No blitz";
   }
   return dim;
 }
 
 function renderChips(st, used, dropped) {
   const el = $("sit-chips"); el.innerHTML = "";
-  const call = document.createElement("span"); call.className = "sit-chip";
-  call.textContent = `Play type: ${st.callLabel === "both" ? "Pass and run" : st.callLabel === "pass" ? "Pass" : "Run"}`;
-  el.appendChild(call);
-  const lvl = document.createElement("span"); lvl.className = "sit-chip";
-  lvl.textContent = `Level: ${LEVEL_NAME[st.level]}`;
-  el.appendChild(lvl);
-  used.forEach(dim => { const c = document.createElement("span"); c.className = "sit-chip"; c.textContent = chipLabel(dim, st.active[dim]); el.appendChild(c); });
-  dropped.forEach(dim => { const c = document.createElement("span"); c.className = "sit-chip relaxed"; c.textContent = `${DIM_LABEL[dim]}: widened`; el.appendChild(c); });
+  const add = (text, cls) => { const c = document.createElement("span"); c.className = "sit-chip" + (cls ? " " + cls : ""); c.textContent = text; el.appendChild(c); };
+  add(st.callLabel === "both" ? "Pass and run" : st.callLabel === "pass" ? "Pass" : "Run");
+  add(`Level: ${LEVEL_NAME[st.level]}`);
+  used.forEach(dim => add(chipLabel(dim, st.active[dim])));
+  dropped.forEach(dim => add(`${DIM_LABEL[dim]}: widened`, "relaxed"));
 }
 
 function renderNotes(res, extra, level) {
-  const el = $("notes"); el.innerHTML = "";
   const lines = [];
   if (level && level !== "detail") lines.push(`<span class="note-line">Ranking by <b>${LEVEL_NAME[level]}</b>. The families are a draft grouping, to be reviewed with a coach.</span>`);
-  if (res.rows.length) {
-    lines.push(`<span class="note-line"><b>${res.rows.length}</b> play concepts ranked. Concepts under ${MIN_CONCEPT_N} plays are not ranked (${res.hidden} concepts, ${fmtN(res.hiddenPlays)} plays).</span>`);
-  }
-  res.outcomes.forEach(o => {
-    lines.push(`<span class="note-line">Not ranked, an outcome rather than a call: <b>${esc(o.label)}</b>, ${(o.share * 100).toFixed(1)}% of plays, mean EPA ${sgn(o.meanEpa)}.</span>`);
-  });
+  if (res.rows.length) lines.push(`<span class="note-line"><b>${res.rows.length}</b> calls ranked. Calls under ${MIN_CONCEPT_N} plays are not ranked (${res.hidden} calls, ${fmtN(res.hiddenPlays)} plays).</span>`);
+  res.outcomes.forEach(o => lines.push(`<span class="note-line">Not ranked, an outcome rather than a call: <b>${esc(o.label)}</b>, ${(o.share * 100).toFixed(1)}% of plays, mean EPA ${sgn(o.meanEpa)}.</span>`));
   (extra || []).forEach(l => lines.push(l));
-  el.innerHTML = lines.join("");
+  $("notes").innerHTML = lines.join("") || `<span class="note-line">Nothing to note for this situation.</span>`;
+}
+
+function renderKpis(tiles) {
+  $("kpis").innerHTML = tiles.map(t => `<div class="kpi${t.hot ? " hot" : ""}"><span class="k">${t.k}</span><span class="v${t.small ? " small" : ""}">${t.v}</span><span class="s">${t.s || ""}</span></div>`).join("");
 }
 
 function nameBlock(row, statLine, level) {
   const { type, formation, detail, flags } = parseConcept(row.concept, level);
   const flagHtml = flags.map(f => `<span class="tag flag">${esc(f)}</span>`).join("");
-  return { type, html: `
+  return { type, detail, html: `
     <div class="name-row"><span class="type-badge ${type}">${type}</span><span class="concept-name">${esc(detail)}</span>${flagHtml}</div>
     <span class="formation-name">${esc(formation)}</span>
     <span class="n-note">${statLine}</span>` };
@@ -837,39 +901,54 @@ function nameBlock(row, statLine, level) {
 
 function addCard(list, i, row, nameHtml, bigScore, subText, tagHtml) {
   const card = document.createElement("div");
-  card.className = "play-card";
+  card.className = "play-card" + (i === 0 ? " top" : "");
   const color = scoreColor(bigScore);
   card.innerHTML = `
     <div class="rank">${i + 1}</div>
     <div class="name-block">${nameHtml}${tagHtml || ""}</div>
     <div class="score-block">
-      <span class="score-num num" style="color:${color}">${bigScore.toFixed(1)}</span>
+      <span class="score-num" style="color:${color}">${bigScore.toFixed(1)}</span>
       <div class="score-bar-track"><div class="score-bar-fill" style="width:${bigScore * 10}%; background:${color}"></div></div>
       <span class="score-sub">${subText}</span>
     </div>
-    <div class="conf-block"><span class="conf-pill ${row.confidence}">${row.confidence === "ok" ? "solid" : "low"}</span></div>`;
+    <div class="conf-block"><span class="conf-pill ${row.confidence}">${row.confidence === "ok" ? "solid" : "low sample"}</span></div>`;
   list.appendChild(card);
 }
+
+function topName(row, level) { if (!row) return "None"; const p = parseConcept(row.concept, level); return `${p.detail}`; }
 
 function renderSituation(st) {
   $("scout-box").hidden = true;
   const base = baseIdx(st.callFilter, null);
   const { matched, used, dropped } = matchSituation(base, st.active, MIN_BUCKET);
   const res = scoreConcepts(matched, null, st.level);
-  $("results-title").textContent = "Results";
+  const oppName = st.active.opponent != null ? META.teams[st.active.opponent] : null;
+  $("tool-sub").textContent = oppName
+    ? `Every call in this situation against ${teamLabel(oppName)}, ranked 1 to 10.`
+    : "Every call in this situation across the league, ranked 1 to 10. Pick a defense to narrow it.";
+  $("results-title").textContent = oppName ? `Ranked calls vs ${oppName}` : "Ranked calls";
   $("results-count").textContent = `${fmtN(matched.length)} plays matched`;
   renderChips(st, used, dropped);
   renderNotes(res, null, st.level);
+  const shown = st.hideLow ? res.rows.filter(r => r.confidence === "ok") : res.rows;
+  const top = shown[0];
+  const solid = res.rows.filter(r => r.confidence === "ok").length;
+  renderKpis([
+    { k: "Top call", v: esc(topName(top, st.level)), s: top ? `score ${top.scoreEpa.toFixed(1)} \u00b7 EPA ${sgn(top.meanEpa)}` : "", hot: true, small: true },
+    { k: "Plays matched", v: fmtN(matched.length), s: dropped.length ? `${dropped.length} filter${dropped.length > 1 ? "s" : ""} widened` : "every filter applied" },
+    { k: "Situation average", v: res.total ? sgn(res.bucketEpa) : "n/a", s: res.total ? `EPA per play \u00b7 ${pct(res.bucketSucc)} on schedule` : "" },
+    { k: "Calls ranked", v: fmtN(res.rows.length), s: `${solid} with a solid sample` },
+  ]);
   const list = $("card-list"); list.innerHTML = "";
   let rows = res.rows;
   const lowCount = rows.filter(r => r.confidence === "low").length;
   if (st.hideLow) rows = rows.filter(r => r.confidence === "ok");
   if (!rows.length) {
-    list.innerHTML = `<div class="empty-state">${res.rows.length ? "Every ranked concept has fewer than 30 plays. Untick the hide option to see them." : "No play concept has enough plays here, even after widening the situation."}</div>`;
+    list.innerHTML = `<div class="empty-state">${res.rows.length ? "Every ranked call has fewer than 30 plays. Untick the hide option under More filters to see them." : "No call has enough plays here, even after widening the situation."}</div>`;
     return;
   }
   rows.forEach((row, i) => {
-    const stat = `n=${fmtN(row.n)} &middot; mean EPA ${sgn(row.meanEpa)} &middot; on schedule ${pct(row.successRate)}`;
+    const stat = `${fmtN(row.n)} plays &middot; EPA ${sgn(row.meanEpa)} &middot; on schedule ${pct(row.successRate)}`;
     const nb = nameBlock(row, stat, st.level);
     const tag = row.gap >= 3 ? `<div class="name-row"><span class="tag boom">Boom or bust</span></div>`
       : row.gap <= -3 ? `<div class="name-row"><span class="tag steady">Steady</span></div>` : "";
@@ -877,55 +956,75 @@ function renderSituation(st) {
   });
   if (st.hideLow && lowCount) {
     const n = document.createElement("div"); n.className = "note-line"; n.style.textAlign = "center";
-    n.textContent = `${lowCount} concepts with 10 to 29 plays are hidden.`; list.appendChild(n);
+    n.textContent = `${lowCount} calls with 10 to 29 plays are hidden.`; list.appendChild(n);
   }
+}
+
+function statCmp(k, v, lg) {
+  return `<div class="stat"><span class="k">${k}</span><span class="v">${v.toFixed(0)}%</span>
+    <div class="cmp" title="League ${lg.toFixed(0)}%"><div class="fill" style="width:${Math.min(v, 100)}%"></div><div class="lg" style="left:calc(${Math.min(lg, 100)}% - 1px)"></div></div>
+    <span class="lgt">league ${lg.toFixed(0)}%</span></div>`;
 }
 
 function renderScout(st) {
   const r = selfScout(st.own, st.opp, st.active, st.history, st.callFilter, st.level);
   const ownT = META.teams[st.own], oppT = META.teams[st.opp];
-  $("results-title").textContent = `${ownT} against ${oppT}`;
-  $("results-count").textContent = `${fmtN(r.historyPlays)} of our plays in the situation`;
+  $("tool-sub").textContent = `${teamLabel(ownT)} plays, reweighted by the looks the ${TEAM_NAMES[oppT] || oppT} defense shows most.`;
+  $("results-title").textContent = `${ownT} vs ${oppT}`;
+  $("results-count").textContent = `${fmtN(r.historyPlays)} plays in the situation`;
   renderChips(st, r.used, r.dropped);
   const o = r.opp, lg = r.league;
   const box = $("scout-box"); box.hidden = false;
   box.innerHTML = `
-    <h3>${esc(teamLabel(oppT))} defense, ${esc(r.scope)}, ${fmtN(o.plays)} plays</h3>
+    <h3>${esc(teamLabel(oppT))} defense <span class="results-count">${esc(r.scope)}, ${fmtN(o.plays)} plays</span></h3>
     <div class="stat-row">
-      <div class="stat"><span class="k">Nickel or dime</span><span class="v">${o.nickelOrDime.toFixed(0)}%</span><span class="lg">league ${lg.nickelOrDime.toFixed(0)}%</span></div>
-      <div class="stat"><span class="k">Zone coverage</span><span class="v">${o.zone.toFixed(0)}%</span><span class="lg">league ${lg.zone.toFixed(0)}%</span></div>
-      <div class="stat"><span class="k">Blitz on passes</span><span class="v">${o.blitz.toFixed(0)}%</span><span class="lg">league ${lg.blitz.toFixed(0)}%</span></div>
-      <div class="stat"><span class="k">Heavy box on runs</span><span class="v">${o.heavyBox.toFixed(0)}%</span><span class="lg">league ${lg.heavyBox.toFixed(0)}%</span></div>
-    </div>
-    <span class="note-line">Direct history: <b>${r.directBucket}</b> plays against ${esc(oppT)} in this situation, ${fmtN(r.directAll)} in all situations.
-    Weighting by their looks moves scores by ${isNaN(r.meanAbsAll) ? "n/a" : r.meanAbsAll.toFixed(1)} points on average
-    (${isNaN(r.meanAbsSolid) ? "n/a" : r.meanAbsSolid.toFixed(1)} among solid samples), and keeps ${isNaN(r.rho) ? "n/a" : r.rho.toFixed(2)} rank agreement with the unweighted order.</span>`;
-  const extra = [`<span class="note-line">History used: <b>${st.history === "team" ? ownT + " only" : "all 32 teams"}</b>. ${r.solidCount} of ${r.rows.length} concepts have a solid sample after weighting.</span>`];
+      ${statCmp("Nickel or dime", o.nickelOrDime, lg.nickelOrDime)}
+      ${statCmp("Zone coverage", o.zone, lg.zone)}
+      ${statCmp("Blitz on passes", o.blitz, lg.blitz)}
+      ${statCmp("Heavy box on runs", o.heavyBox, lg.heavyBox)}
+    </div>`;
+  const shownS = st.hideLow ? r.rows.filter(x => x.confidence === "ok") : r.rows;
+  const top = shownS[0];
+  const movers = shownS.slice().sort((a, b) => b.change - a.change);
+  const up = movers[0];
+  renderKpis([
+    { k: `Top call vs ${oppT}`, v: esc(topName(top, st.level)), s: top ? `score ${top.scoreOpp.toFixed(1)} \u00b7 EPA ${sgn(top.meanEpaOpp)}` : "", hot: true, small: true },
+    { k: "Plays in history", v: fmtN(r.historyPlays), s: st.history === "team" ? `${ownT} only` : "all 32 teams" },
+    { k: "Biggest riser", v: up && up.change > 0.05 ? esc(topName(up, st.level)) : "None", s: up && up.change > 0.05 ? `up ${up.change.toFixed(1)} against ${oppT}` : "no call moves up much", small: true },
+    { k: "Calls ranked", v: fmtN(r.rows.length), s: `${r.solidCount} solid after weighting` },
+  ]);
+  const extra = [
+    `<span class="note-line">Direct history: <b>${r.directBucket}</b> plays against ${esc(oppT)} in this situation, ${fmtN(r.directAll)} in all situations.</span>`,
+    `<span class="note-line">Weighting by their looks moves scores by <b>${isNaN(r.meanAbsAll) ? "n/a" : r.meanAbsAll.toFixed(1)}</b> points on average (${isNaN(r.meanAbsSolid) ? "n/a" : r.meanAbsSolid.toFixed(1)} among solid samples) and keeps ${isNaN(r.rho) ? "n/a" : r.rho.toFixed(2)} rank agreement with the unweighted order.</span>`];
   renderNotes({ rows: r.rows, outcomes: r.outcomes, hidden: r.hidden, hiddenPlays: r.hiddenPlays }, extra, st.level);
   const list = $("card-list"); list.innerHTML = "";
   let rows = r.rows;
   if (st.hideLow) rows = rows.filter(x => x.confidence === "ok");
   if (!rows.length) {
-    list.innerHTML = `<div class="empty-state">${r.rows.length ? "No concept has a solid sample once plays are weighted by this opponent's looks. Untick the hide option, or switch history to the league." : "No play concept has enough plays here."}</div>`;
+    list.innerHTML = `<div class="empty-state">${r.rows.length ? "No call has a solid sample once plays are weighted by this opponent's looks. Untick the hide option, or score with all 32 teams." : "No call has enough plays here."}</div>`;
     return;
   }
   rows.forEach((row, i) => {
-    const stat = `n=${fmtN(row.n)} (${Math.round(row.nEff)} effective) &middot; EPA vs ${esc(oppT)}'s looks ${sgn(row.meanEpaOpp)} &middot; all defenses ${sgn(row.meanEpaAll)}`;
+    const stat = `${fmtN(row.n)} plays (${Math.round(row.nEff)} effective) &middot; EPA vs ${esc(oppT)}'s looks ${sgn(row.meanEpaOpp)} &middot; all defenses ${sgn(row.meanEpaAll)}`;
     const nb = nameBlock(row, stat, st.level);
     const ch = row.change;
-    const arrow = Math.abs(ch) < 0.05 ? "same as" : ch > 0 ? `up ${ch.toFixed(1)} from` : `down ${Math.abs(ch).toFixed(1)} from`;
+    const arrow = Math.abs(ch) < 0.05 ? "same as" : ch > 0 ? `\u25B2 ${ch.toFixed(1)} from` : `\u25BC ${Math.abs(ch).toFixed(1)} from`;
     addCard(list, i, row, nb.html, row.scoreOpp, `${arrow} ${row.scoreAll.toFixed(1)}`, "");
   });
 }
 
 function render() {
+  if (!(route === "opponent-scout" || route === "self-scout")) return;
   const st = readState();
+  const self = st.mode === "scout";
+  $("tool-eyebrow").textContent = self ? "Self Scout" : "Opponent Scout";
+  $("tool-title").textContent = self ? "Self Scout" : "Opponent Scout";
   $("level-hint").textContent = LEVEL_HINT[st.level];
-  $("situation-only").hidden = st.mode !== "situation";
-  $("scout-only").hidden = st.mode !== "scout";
-  if (st.mode === "situation") renderSituation(st); else renderScout(st);
+  $("situation-only").hidden = self;
+  $("scout-only").hidden = !self;
+  if (self) renderScout(st); else renderSituation(st);
 }
-render();
+show();
 </script>
-
-</body></html>
+</body>
+</html>
